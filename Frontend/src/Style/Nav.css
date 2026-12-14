@@ -1,0 +1,66 @@
+.navbar {
+  width: 95%;
+  min-height: 60px;
+  margin: 20px auto;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #ffffff;
+  box-sizing: border-box;
+}
+
+.nav-logo {
+  font-size: 24px;
+  font-weight: 600;
+  color: #2563eb;
+  cursor: pointer;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  font-size: 16px;
+  color: #666666;
+  transition: color 0.2s ease;
+}
+
+.nav-links a.active {
+  color: #111111;
+  font-weight: 600;
+}
+
+.nav-links a:hover {
+  color: #2563eb;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.search-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #111111;
+  cursor: pointer;
+}
+
+.login-btn {
+  text-decoration: none;
+  color: #1683d8;
+  background-color: #e4f2ff;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
