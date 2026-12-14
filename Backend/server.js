@@ -3,6 +3,7 @@ import cors from "cors";
 import "dotenv/config";
 import logger from "./middleware/logger.js";
 import errorHandler from "./middleware/errorHandler.js";
+import connectDB from "./config/db.js";
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -18,6 +19,8 @@ app.get("/about", (req, res) => {
 });
 
 app.use(errorHandler);
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+connectDB().then(() => {
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
 });
