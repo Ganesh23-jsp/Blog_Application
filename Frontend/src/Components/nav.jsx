@@ -7,7 +7,9 @@ function Nav() {
   return (
     <header className="navbar">
       <div className="nav-logo">
-        BlogSpace.
+        <NavLink to="/" end className="logo">
+          BlogSpace
+        </NavLink>
       </div>
 
       <nav className="nav-links">
