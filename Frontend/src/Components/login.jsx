@@ -11,7 +11,7 @@ function Login()
     async function handlelog(e) {
         e.preventDefault();
         setError("");
-        if(!email && !password) {
+        if(!email || !password) {
             setError("Please Enter email and password");
             return;
         }
@@ -30,10 +30,10 @@ function Login()
             const data = await res.json();
             if(res.ok)
             {
-                localStorage.setItem("token",data.token);
+                sessionStorage.setItem("token",data.token);
                 navigate("/")
             } else {
-                setError("Invalid email or password");
+                setError(data.message || "Invalid email or password");
             }
         } catch(error)
         {
@@ -51,9 +51,9 @@ function Login()
                     <input type="password" placeholder="Enter password" value={password} onChange={(e) => setPassword(e.target.value)}/>
                     <p><Link to="/forgot-password" className="forgot">forgot password</Link></p>
                     {error && <p style={{ textAlign:"center" , color:"red" , margin:"20px"}} className="error">{error}</p>}
-                    <button>Submit</button>
+                    <button type="submit">Submit</button>
                     <br />
-                    <p style={{ textAlign:"center"}}> Don't have an account? <Link to="/Sign up" className="sing-up">Sign up</Link></p>
+                    <p style={{ textAlign:"center"}}> Don't have an account? <Link to="/Signup" className="sing-up">Register</Link></p>
                 </form>
             </div>
         </>
