@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import Home from "./Components/home";
 import Login from "./Components/login";
 import Signup from "./Components/signup";
+import Forget from "./Components/forget";
 function App() {
   return (
       <Routes>
@@ -9,6 +10,7 @@ function App() {
         <Route path="/myblock" element={<h1>My Block</h1>} />
         <Route path="/login" element={<Login />} />
         <Route path="/Signup" element={<Signup />} />
+        <Route path="/forgot-password" element={<Forget />} />
       </Routes>
   );
 }
