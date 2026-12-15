@@ -1,6 +1,6 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-import { Search } from "lucide-react";
+import { UserRound  } from "lucide-react";
 import "../Style/Nav.css";
 
 function Nav() {
@@ -27,13 +27,14 @@ function Nav() {
       </nav>
 
       <div className="nav-actions">
-        <button className="search-btn" aria-label="Search">
-          <Search size={19} />
-        </button>
-
-        <NavLink to="/login" className="login-btn">
-          Login
-        </NavLink>
+        {sessionStorage.getItem("token") ?(
+          <button className="search-btn" aria-label="Search">
+            <UserRound size={25} className="profile"/>
+          </button> ) : (
+          <NavLink to="/login" className="login-btn">
+            Login
+          </NavLink> )
+        }
       </div>
     </header>
   );

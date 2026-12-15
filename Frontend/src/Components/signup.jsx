@@ -4,7 +4,7 @@ import { Link , useNavigate } from "react-router-dom";
 
 function Signup()
 {
-    const [user , setUser] = useState("");
+    const [username , setusername] = useState("");
     const [email , setEmail] = useState("");
     const [password , setPassword] = useState("");
     const [cpassword , setCPassword] = useState("");
@@ -13,7 +13,7 @@ function Signup()
     async function handlesignup(e) {
         e.preventDefault();
         setError("");
-        if(!user || !email || !password || !cpassword)
+        if(!username || !email || !password || !cpassword)
         {
             setError("Fields are missing");
             return;
@@ -24,13 +24,13 @@ function Signup()
             return;
         }
         try {
-            const res = await fetch("http://localhost:5001/api/auth/Register",{
+            const res = await fetch("api/auth/Register",{
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    user,
+                    username,
                     email,
                     password
                 })
@@ -38,8 +38,7 @@ function Signup()
             const data = await res.json();
             if(res.ok)
             {
-                sessionStorage.setItem("token",data.token);
-                navigate("/");
+                navigate("/login");
             }
             else
             {
@@ -56,7 +55,7 @@ function Signup()
             <div className="login-container">
                 <form onSubmit={handlesignup} className="login-box">
                     <h1>Register</h1>
-                    <input type="text" placeholder="Enter User Name" value={user} onChange={(e) => setUser(e.target.value)}/>
+                    <input type="text" placeholder="Enter User Name" value={username} onChange={(e) => setusername(e.target.value)}/>
                     <br />
                     <input type="email" placeholder="Enter Email" value={email} onChange={(e) => setEmail(e.target.value)}/>
                     <br />
