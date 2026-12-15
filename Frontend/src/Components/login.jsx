@@ -3,7 +3,7 @@ import { useState} from "react";
 import { Link , useNavigate } from "react-router-dom";
 function Login()
 {
-    const [email , setEmail] = useState("");
+    const [identifier , setidentifier] = useState("");
     const [password , setPassword] = useState("");
     const [error , setError] = useState("");
     const navigate = useNavigate();
@@ -11,18 +11,18 @@ function Login()
     async function handlelog(e) {
         e.preventDefault();
         setError("");
-        if(!email || !password) {
+        if(!identifier || !password) {
             setError("Please Enter email and password");
             return;
         }
         try {
-            const res = await fetch("http://localhost:5001/api/auth/login",{
+            const res = await fetch("api/auth/login",{
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    email,
+                    identifier,
                     password
                 })
             })
@@ -46,7 +46,7 @@ function Login()
             <div className="login-container">
                 <form onSubmit={handlelog} className="login-box">
                     <h1>Login </h1>
-                    <input type="email" placeholder="Enter Email" value={email} onChange={(e) => setEmail(e.target.value)}/>
+                    <input type="text" placeholder="Enter UserName or Email" value={identifier} onChange={(e) => setidentifier(e.target.value)}/>
                     <br />
                     <input type="password" placeholder="Enter password" value={password} onChange={(e) => setPassword(e.target.value)}/>
                     <p><Link to="/forgot-password" className="forgot">forgot password</Link></p>
