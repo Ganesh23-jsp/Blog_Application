@@ -8,13 +8,18 @@
   justify-content: space-between;
   background-color: #ffffff;
   box-sizing: border-box;
+  border-radius: 20px;
 }
 
 .nav-logo {
-  font-size: 24px;
-  font-weight: 600;
+  font-size: 34px;
+  font-weight: 500;
   color: #2563eb;
   cursor: pointer;
+}
+
+.logo{
+  text-decoration: none;
 }
 
 .nav-links {
@@ -25,13 +30,13 @@
 
 .nav-links a {
   text-decoration: none;
-  font-size: 16px;
-  color: #666666;
+  font-size: 25px;
+  color: #a19191;
   transition: color 0.2s ease;
 }
 
 .nav-links a.active {
-  color: #111111;
+  color: #000000;
   font-weight: 600;
 }
 
@@ -61,6 +66,6 @@
   background-color: #e4f2ff;
   padding: 5px 12px;
   border-radius: 20px;
-  font-size: 14px;
+  font-size: 20px;
   font-weight: 500;
 }
