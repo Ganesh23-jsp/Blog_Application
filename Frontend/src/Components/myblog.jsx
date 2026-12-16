@@ -166,7 +166,7 @@ function MyBlog() {
                                     />
                                     <div className="myblog-actions">
                                         <button type="button" onClick={() => savePost(post._id)} disabled={saving}>
-                                            {saving ? "Saving..." : "Save changes"}
+                                            Save changes
                                         </button>
                                         <button type="button" className="myblog-secondary" onClick={() => setEditingPostId("")}>
                                             Cancel

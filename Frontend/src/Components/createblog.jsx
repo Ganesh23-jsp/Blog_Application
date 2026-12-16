@@ -105,7 +105,7 @@ function CreateBlog() {
 
                             {error && <p className="error" role="alert">{error}</p>}
                             <button type="submit" disabled={submitting}>
-                                {submitting ? "Publishing..." : "Publish post"}
+                                Publish post
                             </button>
                         </>
                     )}
