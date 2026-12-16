@@ -1,4 +1,5 @@
 import Nav from "./nav"
+import { Link } from "react-router-dom";
 function Home()
 {
     return(
@@ -42,7 +43,9 @@ function Home()
             < Nav/>
             <div className="container">
                 <h1 className="Welcome">Welcome to BlogSpace</h1>
-                <button type="button">Create Blog</button>
+                { sessionStorage.getItem("token") &&
+                    <><Link to="/createblog"><button type="button">Create Blog</button></Link></>
+                }
             </div>
         </>
     )
