@@ -73,6 +73,15 @@
     background: #f1f5fb;
 }
 
+.myblog-image-trigger {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+}
+
 .myblog-content {
     margin: 0;
     padding: 20px 20px 8px;
@@ -149,6 +158,15 @@
     object-fit: contain;
     justify-self: start;
     border-radius: 8px;
+}
+
+.myblog-preview-trigger {
+    width: fit-content;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
 }
 
 @media (max-width: 600px) {
