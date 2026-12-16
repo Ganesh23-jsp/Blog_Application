@@ -1,8 +1,20 @@
 import Nav from "./nav"
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-function Home()
-{
-    return(
+
+function Home() {
+    const [token, setToken] = useState(() => sessionStorage.getItem("token"));
+
+    useEffect(() => {
+        function syncToken() {
+            setToken(sessionStorage.getItem("token"));
+        }
+
+        window.addEventListener("auth-change", syncToken);
+        return () => window.removeEventListener("auth-change", syncToken);
+    }, []);
+
+    return (
         <>
             <style>
                 {`
@@ -43,9 +55,9 @@ function Home()
             < Nav/>
             <div className="container">
                 <h1 className="Welcome">Welcome to BlogSpace</h1>
-                { sessionStorage.getItem("token") &&
-                    <><Link to="/createblog"><button type="button">Create Blog</button></Link></>
-                }
+                {token && (
+                    <Link to="/createblog"><button type="button">Create Blog</button></Link>
+                )}
             </div>
         </>
     )

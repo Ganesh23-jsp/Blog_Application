@@ -33,11 +33,23 @@ export const createPost = async (req, res, next) => {
 
 export const getPosts = async (req, res, next) => {
     try {
-        const posts = await Post.find().populate("author", "username profileImage").sort({ createdAt: -1 });   
+        const posts = await Post.find()
+            .select("+likedBy")
+            .populate("author", "username profileImage")
+            .sort({ createdAt: -1 });
+        const postsWithLikeStatus = posts.map((post) => {
+            const postData = post.toObject();
+            postData.isLikedByCurrentUser = Boolean(
+                req.userId && post.likedBy.some((userId) => userId.toString() === req.userId)
+            );
+            delete postData.likedBy;
+            return postData;
+        });
+
         res.status(200).json({
             success: true,
             message: "Posts retrieved successfully",
-            posts
+            posts: postsWithLikeStatus
         });
     } catch (error) {
         next(error);
@@ -175,27 +187,44 @@ const uploadToCloudinary = (buffer) => {
 
 export const likePost = async (req, res, next) => {
     try {
-        const post = await Post.findByIdAndUpdate(
-            req.params.id,
+        let post = await Post.findOneAndUpdate(
             {
-                $inc: { likesCount: 1 }
+                _id: req.params.id,
+                likedBy: { $ne: req.userId }
             },
             {
-                new: true
-            }
+                $addToSet: { likedBy: req.userId },
+                $inc: { likesCount: 1 }
+            },
+            { new: true }
         );
 
         if (!post) {
-            return res.status(404).json({
-                success: false,
-                message: "Post not found"
+            post = await Post.findById(req.params.id);
+            if (!post) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Post not found"
+                });
+            }
+
+            return res.status(200).json({
+                success: true,
+                message: "Post already liked",
+                post: {
+                    ...post.toObject(),
+                    isLikedByCurrentUser: true
+                }
             });
         }
 
         res.status(200).json({
             success: true,
             message: "Post liked successfully",
-            post
+            post: {
+                ...post.toObject(),
+                isLikedByCurrentUser: true
+            }
         });
 
     } catch (error) {
