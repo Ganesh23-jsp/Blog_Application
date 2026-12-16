@@ -20,6 +20,14 @@ const postSchema = new mongoose.Schema({
         type: Number,
         default: 0,
         min: 0
+    },
+    likedBy: {
+        type: [{
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User"
+        }],
+        default: [],
+        select: false
     }
 }, {
     timestamps: true

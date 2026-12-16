@@ -1,0 +1,141 @@
+.explore-container {
+    width: min(100% - 32px, 900px);
+    margin: 0 auto;
+    padding: 40px 0 64px;
+}
+
+.explore-heading {
+    margin-bottom: 24px;
+}
+
+.explore-heading h1 {
+    margin: 0;
+    color: #172554;
+    font-size: clamp(30px, 5vw, 42px);
+}
+
+.explore-heading p {
+    margin: 8px 0 0;
+    color: #667085;
+}
+
+.explore-message {
+    padding: 16px;
+    border-radius: 8px;
+    background: #f1f5fb;
+    color: #25324a;
+}
+
+.explore-error {
+    background: #fff1f0;
+    color: #b42318;
+}
+
+.explore-message a {
+    color: #2548c7;
+}
+
+.explore-list {
+    display: grid;
+    gap: 20px;
+}
+
+.explore-card {
+    overflow: hidden;
+    border: 1px solid #d6deea;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(27, 45, 80, 0.08);
+}
+
+.explore-author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    color: #25324a;
+    font-weight: 600;
+}
+
+.explore-author img,
+.explore-author svg {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+}
+
+.explore-author img {
+    object-fit: cover;
+}
+
+.explore-author svg {
+    box-sizing: border-box;
+    padding: 7px;
+    background: #e4f2ff;
+}
+
+.explore-image {
+    display: block;
+    width: 100%;
+    max-height: 520px;
+    object-fit: cover;
+    background: #f1f5fb;
+}
+
+.explore-content {
+    margin: 0;
+    padding: 20px 20px 8px;
+    color: #25324a;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.explore-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 20px 16px;
+    color: #667085;
+    font-size: 14px;
+}
+
+.explore-like {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 0;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: #fff1f0;
+    color: #b42318;
+    font: inherit;
+    cursor: pointer;
+}
+
+.explore-like:hover {
+    background: #ffe0dc;
+}
+
+.explore-like.is-liked,
+.explore-like.is-liked:hover {
+    background: #b42318;
+    color: #fff;
+    cursor: default;
+}
+
+.explore-like.is-liked svg {
+    fill: currentColor;
+}
+
+.explore-like:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+@media (max-width: 600px) {
+    .explore-container {
+        padding-top: 28px;
+    }
+}
