@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { UserRound, Heart } from "lucide-react";
 import Nav from "./nav";
+import ImageLightbox from "./ImageLightbox";
 import "../Style/explore.css";
 
 function Explore() {
@@ -9,6 +10,7 @@ function Explore() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [likingPostId, setLikingPostId] = useState("");
+    const [selectedImage, setSelectedImage] = useState(null);
 
     useEffect(() => {
         async function loadPosts() {
@@ -106,7 +108,14 @@ function Explore() {
                                 <span>{post.author?.username || "Unknown author"}</span>
                             </header>
                             {post.imageUrl && (
-                                <img className="explore-image" src={post.imageUrl} alt="Post" />
+                                <button
+                                    className="explore-image-trigger"
+                                    type="button"
+                                    onClick={() => setSelectedImage({ src: post.imageUrl, alt: "Post image" })}
+                                    aria-label="View full-size post image"
+                                >
+                                    <img className="explore-image" src={post.imageUrl} alt="Post" />
+                                </button>
                             )}
                             {post.content && <p className="explore-content">{post.content}</p>}
                             <footer className="explore-footer">
@@ -137,6 +146,13 @@ function Explore() {
                     ))}
                 </section>
             </main>
+            {selectedImage && (
+                <ImageLightbox
+                    src={selectedImage.src}
+                    alt={selectedImage.alt}
+                    onClose={() => setSelectedImage(null)}
+                />
+            )}
         </>
     );
 }

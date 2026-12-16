@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Nav from "./nav";
+import ImageLightbox from "./ImageLightbox";
 import "../Style/myblog.css";
 
 function MyBlog() {
@@ -11,6 +12,7 @@ function MyBlog() {
     const [editedContent, setEditedContent] = useState("");
     const [editedImage, setEditedImage] = useState(null);
     const [saving, setSaving] = useState(false);
+    const [selectedImage, setSelectedImage] = useState(null);
 
     useEffect(() => {
         async function loadPosts() {
@@ -155,7 +157,14 @@ function MyBlog() {
                                         rows="6"
                                     />
                                     {post.imageUrl && !editedImage && (
-                                        <img src={post.imageUrl} alt="Current post" />
+                                        <button
+                                            className="myblog-preview-trigger"
+                                            type="button"
+                                            onClick={() => setSelectedImage({ src: post.imageUrl, alt: "Current post image" })}
+                                            aria-label="View full-size current image"
+                                        >
+                                            <img src={post.imageUrl} alt="Current post" />
+                                        </button>
                                     )}
                                     <label htmlFor={`image-${post._id}`}>Replace image (optional)</label>
                                     <input
@@ -175,7 +184,16 @@ function MyBlog() {
                                 </div>
                             ) : (
                                 <>
-                                    {post.imageUrl && <img className="myblog-image" src={post.imageUrl} alt="" />}
+                                    {post.imageUrl && (
+                                        <button
+                                            className="myblog-image-trigger"
+                                            type="button"
+                                            onClick={() => setSelectedImage({ src: post.imageUrl, alt: "Post image" })}
+                                            aria-label="View full-size post image"
+                                        >
+                                            <img className="myblog-image" src={post.imageUrl} alt="Post" />
+                                        </button>
+                                    )}
                                     {post.content && <p className="myblog-content">{post.content}</p>}
                                     <div className="myblog-meta">
                                         <span>{new Date(post.createdAt).toLocaleDateString()}</span>
@@ -193,6 +211,13 @@ function MyBlog() {
                     ))}
                 </section>
             </main>
+            {selectedImage && (
+                <ImageLightbox
+                    src={selectedImage.src}
+                    alt={selectedImage.alt}
+                    onClose={() => setSelectedImage(null)}
+                />
+            )}
         </>
     );
 }
