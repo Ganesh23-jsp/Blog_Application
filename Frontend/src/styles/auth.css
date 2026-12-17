@@ -1,0 +1,236 @@
+/* ==========================================================
+   Sign in / forgot password (glass card)
+   and Create account (iPhone-Settings glass style)
+   ========================================================== */
+.auth-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+}
+
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(440px, 100%);
+  padding: 28px;
+  border-radius: 30px;
+}
+
+.auth-card h1 {
+  font-family: var(--serif);
+  font-size: clamp(34px, 7vw, 44px);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.auth-card .eyebrow {
+  margin-top: -4px;
+  font-size: 9.5px;
+}
+
+.auth-card__sub {
+  margin-top: -6px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.auth-card__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.auth-card__aside {
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-card__switch {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.auth-card__switch a {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---------- create account: iPhone Settings look ---------- */
+.ios-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(430px, 100%);
+}
+
+.ios-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.ios-hero .glass-icon {
+  margin-bottom: 8px;
+}
+
+.ios-hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(36px, 8vw, 46px);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.ios-hero__sub {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+/* the rounded, inset "grouped list" */
+.glass-ios {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.38));
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 14px 36px rgba(70, 55, 130, 0.12), inset 0 1px 0 #fff;
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+}
+
+.ios-group {
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.ios-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 16px 10px 14px;
+}
+
+/* hairline separators that start after the icon, like iOS */
+.ios-row + .ios-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 58px;
+  height: 1px;
+  background: rgba(60, 60, 90, 0.14);
+}
+
+.ios-row label,
+.ios-row__title {
+  flex: 0 0 84px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.ios-row__title {
+  flex: 1;
+}
+
+.ios-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  outline: 0;
+  font-size: 15px;
+  color: var(--ink);
+  background: transparent;
+}
+
+.ios-input::placeholder {
+  color: var(--ink-3);
+}
+
+.ios-row:focus-within {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.ios-footnote {
+  margin: -4px 0 4px 18px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.ios-switch-line {
+  text-align: center;
+}
+
+/* glass app-icon tile (used for the big icon and the small row icons) */
+.glass-icon {
+  --size: 32px;
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 22.5%;
+  color: #fff;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--c1), var(--c2));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.2),
+    0 3px 8px color-mix(in srgb, var(--c2) 40%, transparent);
+}
+
+/* the curved glass highlight across the top half */
+.glass-icon::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 46% 0;
+  border-radius: 22.5% 22.5% 60% 60% / 22.5% 22.5% 30% 30%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.06));
+}
+
+.glass-icon svg {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.28));
+}
+
+/* iOS-style switch with a glass track */
+.ios-switch {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(120, 120, 150, 0.28);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+  transition: background 0.2s ease;
+}
+
+.ios-switch.is-on {
+  background: linear-gradient(180deg, #5fe07f, #2fb455);
+}
+
+.ios-switch__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff, #f1f1f6);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28), 0 1px 1px rgba(0, 0, 0, 0.12);
+  transition: transform 0.2s ease;
+}
+
+.ios-switch.is-on .ios-switch__knob {
+  transform: translateX(20px);
+}
