@@ -1,40 +1,21 @@
-import { useEffect } from "react";
 import { X } from "lucide-react";
-import "../Style/imageLightbox.css";
+import { useEffect } from "react";
+import { createPortal } from "react-dom";
 
-function ImageLightbox({ src, alt, onClose }) {
-    useEffect(() => {
-        function handleKeyDown(event) {
-            if (event.key === "Escape") {
-                onClose();
-            }
-        }
+export default function ImageLightbox({ src, onClose }) {
+  useEffect(() => {
+    const onKey = (event) => event.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
-        window.addEventListener("keydown", handleKeyDown);
-        return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [onClose]);
-
-    return (
-        <div className="image-lightbox-backdrop" onClick={onClose}>
-            <section
-                className="image-lightbox"
-                role="dialog"
-                aria-modal="true"
-                aria-label={alt || "Image preview"}
-                onClick={(event) => event.stopPropagation()}
-            >
-                <button
-                    className="image-lightbox-close"
-                    type="button"
-                    onClick={onClose}
-                    aria-label="Close image preview"
-                >
-                    <X size={24} />
-                </button>
-                <img src={src} alt={alt} />
-            </section>
-        </div>
-    );
+  return createPortal(
+    <div className="overlay overlay--dark" onClick={onClose}>
+      <button type="button" className="icon-btn lightbox__close" onClick={onClose} aria-label="Close image">
+        <X size={18} aria-hidden="true" />
+      </button>
+      <img className="lightbox__img" src={src} alt="Story illustration, enlarged" onClick={(e) => e.stopPropagation()} />
+    </div>,
+    document.body
+  );
 }
-
-export default ImageLightbox;
