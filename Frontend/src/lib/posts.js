@@ -1,14 +1,3 @@
-/*
- * The backend Post model has only `content`, `imageUrl` and `likesCount`
- * (no separate title). Blogo stores the story title as the FIRST LINE of
- * `content`, followed by a blank line and the story text:
- *
- *     The good light
- *
- *     For a few minutes each evening...
- *
- * These helpers build and read that format, so no backend change is needed.
- */
 
 export function buildContent(title, story) {
   const cleanTitle = title.trim();
@@ -23,12 +12,10 @@ export function splitContent(content = "") {
   const blocks = text.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
   const first = blocks[0];
 
-  // A short single-line first block is the title.
   if (first.length <= 100 && !first.includes("\n")) {
     return { title: first, paragraphs: blocks.slice(1) };
   }
 
-  // Older posts written without a title: use the first words as the title.
   const words = text.split(/\s+/);
   const title = words.slice(0, 8).join(" ") + (words.length > 8 ? "…" : "");
   return { title, paragraphs: blocks };

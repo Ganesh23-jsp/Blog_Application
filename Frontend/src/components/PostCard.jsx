@@ -5,14 +5,6 @@ import { usePostActions } from "../hooks/usePostActions";
 import { describePost } from "../lib/posts";
 import CommentsModal from "./CommentsModal";
 
-/*
- * One story in a list.
- *  - single click  -> the card is "selected" (glass highlight)
- *  - double click  -> opens the full article (text first, image below)
- *  - Enter key     -> opens the article (keyboard)
- *  - touch screens -> a single tap opens the article (no double-tap there)
- * The picture takes 30% of the card width, as in the design.
- */
 export default function PostCard({ post, authorName, extraActions }) {
   const navigate = useNavigate();
   const { liked, likes, saved, copied, like, toggleSave, copyLink } = usePostActions(post);

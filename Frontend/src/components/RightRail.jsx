@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useFeed } from "../context/FeedContext";
 import { splitContent } from "../lib/posts";
 
-/* "The Sunday note" + "Editor's shelf" (the two most-liked stories). */
 export default function RightRail() {
   const { posts } = useFeed();
   const shelf = [...posts].sort((a, b) => (b.likesCount || 0) - (a.likesCount || 0)).slice(0, 2);

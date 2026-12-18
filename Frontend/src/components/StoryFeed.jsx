@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import PostCard from "./PostCard";
 
-/* Handles loading skeletons, errors and empty states, then lists the cards. */
 export default function StoryFeed({ posts, loading, error, empty, renderCard }) {
   if (loading) {
     return (

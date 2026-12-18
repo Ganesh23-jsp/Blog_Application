@@ -39,7 +39,6 @@ function ArticleBody({ post }) {
           ))}
         </div>
 
-        {/* The picture comes AFTER the text, below it. */}
         {post.imageUrl && (
           <figure className="article__figure">
             <button type="button" onClick={() => setZoomed(true)} aria-label="View picture larger">
@@ -76,7 +75,6 @@ export default function Article() {
   const [fetched, setFetched] = useState(null);
   const [error, setError] = useState("");
 
-  // If the story isn't in the feed (e.g. a shared link), load it directly.
   useEffect(() => {
     if (feedLoading || feedPost) return undefined;
     let cancelled = false;

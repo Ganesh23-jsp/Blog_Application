@@ -1,6 +1,3 @@
-/* ==========================================================
-   Modals: comments, edit story, confirm, image lightbox
-   ========================================================== */
 .overlay {
   position: fixed;
   inset: 0;
@@ -67,7 +64,6 @@
   width: min(100%, 380px);
 }
 
-/* ---------- comments ---------- */
 .comment-list {
   display: flex;
   flex-direction: column;
@@ -120,7 +116,6 @@
   box-shadow: 0 0 0 2px rgba(118, 86, 201, 0.45);
 }
 
-/* ---------- lightbox ---------- */
 .lightbox__close {
   position: absolute;
   top: 18px;
