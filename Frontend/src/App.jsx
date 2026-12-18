@@ -44,7 +44,6 @@ export default function App() {
               <Route path="/register" element={<Register />} />
               <Route path="/forgot-password" element={<Forgot />} />
 
-              {/* old URLs from the earlier version */}
               <Route path="/myblog" element={<Navigate to="/myblogs" replace />} />
               <Route path="/createblog" element={<Navigate to="/newstory" replace />} />
               <Route path="/signup" element={<Navigate to="/register" replace />} />

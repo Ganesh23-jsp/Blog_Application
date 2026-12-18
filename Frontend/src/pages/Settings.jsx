@@ -19,7 +19,6 @@ export default function Settings() {
     setSaving(true);
     setStatus({ type: "", text: "" });
     try {
-      // The backend asks for a confirmation field; the design has one new-password field.
       await api.changePassword(current, next, next);
       setCurrent("");
       setNext("");

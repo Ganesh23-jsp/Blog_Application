@@ -4,8 +4,6 @@ import { Link, useNavigate } from "react-router-dom";
 import GlassIcon from "../components/GlassIcon";
 import { api } from "../lib/api";
 
-/* The create-account screen, styled like the iPhone Settings app:
-   glass app icon, an inset grouped list with glass icon tiles, and a glass switch. */
 export default function Register() {
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
