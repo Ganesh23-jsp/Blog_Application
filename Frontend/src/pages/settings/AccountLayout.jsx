@@ -40,7 +40,7 @@ export default function AccountLayout() {
           </nav>
 
           <div className="acct__side-foot">
-            <Link to="/" className="acct__link">
+            <Link to="/home" className="acct__link">
               <ArrowLeft size={16} aria-hidden="true" /> Back to Blogo
             </Link>
             <button type="button" className="acct__link" onClick={logout}>

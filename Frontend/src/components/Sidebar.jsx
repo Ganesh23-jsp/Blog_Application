@@ -1,11 +1,12 @@
-import { BookOpen, Bookmark, FileText, House, PenLine, Search, SlidersHorizontal } from "lucide-react";
+import { Bookmark, FileText, House, PenLine, Search, ShieldCheck, SlidersHorizontal, Zap } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Logo from "./Logo";
 
 const LIBRARY = [
-  { to: "/", label: "Home", icon: House, end: true },
+  { to: "/home", label: "Home", icon: House, end: true },
   { to: "/explore", label: "Explore", icon: Search },
+  { to: "/pulse", label: "Pulse", icon: Zap },
   { to: "/saved", label: "Saved", icon: Bookmark },
   { to: "/myblogs", label: "My Blogs", icon: FileText },
 ];
@@ -30,17 +31,18 @@ function NavGroup({ label, items }) {
 }
 
 export default function Sidebar() {
-  const { user, isAuthed } = useAuth();
+  const { user, isAuthed, isAdmin } = useAuth();
+  const workspace = isAdmin ? [...WORKSPACE, { to: "/admin", label: "Admin", icon: ShieldCheck }] : WORKSPACE;
 
   return (
     <aside className="sidebar glass">
-      <Link to="/" className="sidebar__brand" aria-label="Blogo home">
+      <Link to={isAuthed ? "/home" : "/"} className="sidebar__brand" aria-label="Blogo home">
         <Logo />
       </Link>
 
       <nav className="sidebar__nav" aria-label="Main">
         <NavGroup label="Library" items={LIBRARY} />
-        <NavGroup label="Workspace" items={WORKSPACE} />
+        <NavGroup label="Workspace" items={workspace} />
       </nav>
 
       <div className="sidebar__user">
@@ -48,13 +50,13 @@ export default function Sidebar() {
         {isAuthed ? (
           <>
             <p className="sidebar__name">@{user?.username || "…"}</p>
-            <p className="sidebar__role">Personal journal</p>
+            <p className="sidebar__role">{isAdmin ? "Administrator" : "Personal journal"}</p>
           </>
         ) : (
           <>
             <p className="sidebar__name">Guest</p>
             <Link className="sidebar__link" to="/login">
-              <BookOpen size={13} aria-hidden="true" /> Sign in
+              Sign in
             </Link>
           </>
         )}

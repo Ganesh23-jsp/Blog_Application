@@ -41,6 +41,8 @@ export function AuthProvider({ children }) {
       user: token ? profile : null,
       userId: getUserIdFromToken(token),
       isAuthed: Boolean(token),
+      isAdmin: Boolean(token && profile?.role === "admin"),
+      profileReady: !token || Boolean(profile),
       signIn,
       signOut,
       updateUser,

@@ -1,6 +1,6 @@
 /* ==========================================================
-   Story cards (Home, Explore, Saved, My Blogs)
-   The picture takes 30% of the card width.
+   Cards: article rows (picture = 30%), landing-style tiles,
+   and Pulse cards (quick memories)
    ========================================================== */
 .story-list {
   display: flex;
@@ -8,33 +8,50 @@
   gap: 14px;
 }
 
-.post-card {
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.post-card,
+.tile,
+.pulse-card {
   position: relative;
-  display: flex;
-  min-height: 150px;
-  overflow: hidden;
-  border-radius: var(--r-lg);
-  cursor: default;
   outline: 0;
   transition: box-shadow 0.2s ease, transform 0.2s ease, background 0.2s ease;
 }
 
-/* single click / keyboard focus = selected */
-.post-card:hover {
-  transform: translateY(-1px);
+.post-card:hover,
+.tile:hover,
+.pulse-card:hover {
+  transform: translateY(-2px);
 }
 
+/* single click / keyboard focus = selected */
 .post-card:focus,
-.post-card:focus-within {
+.post-card:focus-within,
+.tile:focus,
+.tile:focus-within,
+.pulse-card:focus,
+.pulse-card:focus-within {
   background: var(--glass-fill-strong);
-  box-shadow: 0 0 0 2px rgba(118, 86, 201, 0.55), 0 18px 40px rgba(70, 55, 130, 0.16), inset 0 1px 0 #fff;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.5), 0 18px 40px rgba(40, 55, 130, 0.14), inset 0 1px 0 #fff;
+}
+
+/* ---------- article row ---------- */
+.post-card {
+  display: flex;
+  min-height: 170px;
+  overflow: hidden;
+  border-radius: var(--r-lg);
 }
 
 .post-card__media {
   position: relative;
   flex: 0 0 30%;
   max-width: 30%;
-  min-height: 150px;
+  min-height: 170px;
   user-select: none;
 }
 
@@ -61,37 +78,22 @@
   gap: 10px;
 }
 
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  font-size: 11px;
-  color: var(--ink-3);
-}
-
-.meta span + span::before {
-  content: "·";
-  margin: 0 7px;
-}
-
-.meta__handle {
-  font-weight: 600;
-  color: var(--violet);
-}
-
-.post-card__title {
-  margin-top: 6px;
+.post-card__title,
+.tile__title {
+  margin-top: 8px;
   font-family: var(--serif);
-  font-size: clamp(22px, 2.6vw, 28px);
-  font-weight: 400;
-  line-height: 1.18;
+  font-size: clamp(21px, 2.4vw, 26px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 
-.post-card__excerpt {
+.post-card__excerpt,
+.tile__excerpt {
   margin-top: 6px;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.55;
   color: var(--ink-2);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -99,86 +101,108 @@
   overflow: hidden;
 }
 
-.post-card--skeleton {
-  min-height: 150px;
-  animation: shimmer 1.4s ease-in-out infinite;
-}
-
-@keyframes shimmer {
-  50% {
-    opacity: 0.55;
-  }
-}
-
-/* ---------- like / comment / copy row ---------- */
-.actions {
+.post-card__foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px 14px;
   margin-top: auto;
   padding-top: 12px;
 }
 
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-2);
-  background: rgba(255, 255, 255, 0.78);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 1px 3px rgba(70, 55, 130, 0.08);
-  transition: color 0.15s ease, background 0.15s ease;
+.post-card__foot .byline {
+  margin-left: auto;
 }
 
-.pill:hover {
-  color: var(--violet);
-  background: #fff;
-}
-
-.pill--icon {
-  width: 32px;
-  padding: 0;
-  justify-content: center;
-}
-
-.pill.is-on {
-  color: #c2275a;
-}
-
-.pill--danger:hover {
-  color: var(--danger);
-}
-
-/* ---------- empty state ---------- */
-.empty {
+/* ---------- tile (landing-page card) ---------- */
+.tile {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 26px;
+  overflow: hidden;
   border-radius: var(--r-lg);
 }
 
-.empty h2 {
+.tile__media {
+  height: 150px;
+  overflow: hidden;
+  background: #e8ecfa;
+}
+
+.tile__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tile__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 14px 16px 14px;
+}
+
+.tile__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: auto 0 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.tile__excerpt {
+  margin-bottom: 12px;
+}
+
+/* ---------- Pulse card ---------- */
+.pulse-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 16px 14px;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+}
+
+.pulse-card::before {
+  content: "\201C";
+  position: absolute;
+  top: 38px;
+  right: 14px;
   font-family: var(--serif);
-  font-size: 26px;
-  font-weight: 400;
+  font-size: 90px;
+  line-height: 1;
+  color: var(--purple);
+  opacity: 0.1;
+  pointer-events: none;
 }
 
-.empty p {
-  max-width: 44ch;
-  color: var(--ink-2);
-  font-size: 14px;
+.pulse-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.empty .btn {
-  margin-top: 8px;
+.pulse-card__text {
+  flex: 1;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.pulse-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
 }
 
 @media (max-width: 640px) {
@@ -191,5 +215,8 @@
     width: 100%;
     height: 170px;
     min-height: 0;
+  }
+  .post-card__foot .byline {
+    margin-left: 0;
   }
 }

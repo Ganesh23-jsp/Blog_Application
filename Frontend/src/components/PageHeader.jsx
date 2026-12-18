@@ -1,6 +1,7 @@
 import { ArrowUpDown } from "lucide-react";
 
-export default function PageHeader({ eyebrow, title, subtitle, newestFirst, onToggleSort }) {
+/* Eyebrow + serif title. `accent` is the purple italic part of the title. */
+export default function PageHeader({ eyebrow, title, accent, subtitle, newestFirst, onToggleSort, children }) {
   return (
     <header className="page-heading">
       <div className="page-heading__row">
@@ -17,8 +18,11 @@ export default function PageHeader({ eyebrow, title, subtitle, newestFirst, onTo
           </button>
         )}
       </div>
-      <h1>{title}</h1>
+      <h1>
+        {title} {accent && <em>{accent}</em>}
+      </h1>
       {subtitle && <p className="page-heading__sub">{subtitle}</p>}
+      {children}
     </header>
   );
 }

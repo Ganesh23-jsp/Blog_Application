@@ -1,5 +1,6 @@
 /* ==========================================================
-   Modals: comments, edit story, confirm, image lightbox
+   Modals: overlay, Instagram-style comments, edit, confirm,
+   image lightbox
    ========================================================== */
 .overlay {
   position: fixed;
@@ -8,14 +9,14 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(45, 32, 92, 0.3);
+  background: rgba(24, 28, 72, 0.4);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   animation: fade-in 0.18s ease;
 }
 
 .overlay--dark {
-  background: rgba(20, 14, 44, 0.82);
+  background: rgba(14, 16, 40, 0.86);
 }
 
 @keyframes fade-in {
@@ -30,16 +31,15 @@
   gap: 14px;
   width: min(100%, 440px);
   max-height: 90vh;
-  padding: 18px;
-  border-radius: 26px;
-  background: var(--glass-fill-strong);
-  box-shadow: 0 30px 70px rgba(40, 25, 100, 0.3), inset 0 1px 0 #fff;
+  padding: 20px;
+  border-radius: 22px;
+  box-shadow: 0 30px 70px rgba(20, 24, 70, 0.28), inset 0 1px 0 #fff;
 }
 
 .modal h2 {
   font-family: var(--serif);
-  font-size: 28px;
-  font-weight: 400;
+  font-size: 26px;
+  font-weight: 700;
 }
 
 .modal__head {
@@ -54,10 +54,6 @@
   gap: 10px;
 }
 
-.modal--comments {
-  width: min(100%, 380px);
-}
-
 .modal--edit {
   width: min(100%, 560px);
   overflow-y: auto;
@@ -67,57 +63,148 @@
   width: min(100%, 380px);
 }
 
-/* ---------- comments ---------- */
-.comment-list {
+/* ---------- comments (Instagram style) ---------- */
+.ig {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-height: 0;
-  max-height: 46vh;
-  overflow-y: auto;
+  width: min(100%, 440px);
+  height: min(640px, 82vh); /* fixed size: the list scrolls */
+  overflow: hidden;
+  border-radius: 22px;
+  box-shadow: 0 30px 70px rgba(20, 24, 70, 0.28), inset 0 1px 0 #fff;
 }
 
-.comment {
+.ig__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ig__head h2 {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ig__head .icon-btn {
+  position: absolute;
+  right: 12px;
+}
+
+.ig__list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ig__row {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 16px;
+  gap: 12px;
 }
 
-.comment__author {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--violet);
+.ig__row--caption {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
 }
 
-.comment__text {
-  margin-top: 2px;
-  font-size: 13px;
+.ig__body {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
   line-height: 1.45;
+}
+
+.ig__body p {
   overflow-wrap: anywhere;
 }
 
-.comment-form {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 6px 6px 14px;
-  border-radius: 18px;
+.ig__body strong {
+  margin-right: 4px;
+  font-weight: 700;
 }
 
-.comment-form input {
+.ig__meta {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.ig__delete {
+  padding: 4px;
+  border: 0;
+  color: var(--ink-3);
+  background: none;
+}
+
+.ig__delete:hover {
+  color: var(--danger);
+}
+
+.ig__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: auto;
+  padding: 30px 0;
+  font-size: 13.5px;
+  text-align: center;
+  color: var(--ink-3);
+}
+
+.ig__empty strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.ig__form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.ig__form input {
   flex: 1;
   min-width: 0;
+  padding: 8px 0;
   border: 0;
   outline: 0;
-  font-size: 13px;
+  font-size: 14px;
   background: transparent;
 }
 
-.comment-form:focus-within {
-  box-shadow: 0 0 0 2px rgba(118, 86, 201, 0.45);
+.ig__post {
+  padding: 6px 4px;
+  border: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--blue);
+  background: none;
+}
+
+.ig__post:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (max-width: 560px) {
+  .ig {
+    width: 100%;
+    height: 80vh;
+  }
 }
 
 /* ---------- lightbox ---------- */
@@ -131,6 +218,15 @@
   max-width: min(94vw, 1100px);
   max-height: 88vh;
   object-fit: contain;
-  border-radius: 18px;
+  border-radius: 16px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+
+/* Cards that float over the dimmed page are (almost) solid white,
+   like the modal in the landing page design. */
+.overlay .glass,
+.overlay .glass--strong {
+  background: rgba(255, 255, 255, 0.97);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }

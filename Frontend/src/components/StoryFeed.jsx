@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
-import PostCard from "./PostCard";
+import { renderPost } from "./renderPost";
 
-/* Handles loading skeletons, errors and empty states, then lists the cards. */
-export default function StoryFeed({ posts, loading, error, empty, renderCard }) {
+/* Loading skeletons, errors, empty states, then the cards.
+   layout "list" = one column, "grid" = responsive card grid. */
+export default function StoryFeed({ posts, loading, error, empty, layout = "list", renderCard, hint = true }) {
   if (loading) {
     return (
-      <div className="story-list" aria-busy="true">
+      <div className={layout === "grid" ? "card-grid" : "story-list"} aria-busy="true">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="post-card post-card--skeleton glass" aria-hidden="true" />
+          <div key={i} className="skeleton glass" aria-hidden="true" />
         ))}
       </div>
     );
@@ -37,12 +38,14 @@ export default function StoryFeed({ posts, loading, error, empty, renderCard }) 
 
   return (
     <>
-      <p className="read-hint">
-        <span className="read-hint__fine">Double-click a story to read it in full.</span>
-        <span className="read-hint__coarse">Tap a story to read it in full.</span>
-      </p>
-      <div className="story-list">
-        {posts.map((post) => (renderCard ? renderCard(post) : <PostCard key={post._id} post={post} />))}
+      {hint && (
+        <p className="read-hint">
+          <span className="read-hint__fine">Double-click a card to read it in full.</span>
+          <span className="read-hint__coarse">Tap a card to read it in full.</span>
+        </p>
+      )}
+      <div className={layout === "grid" ? "card-grid" : "story-list"}>
+        {posts.map((post) => (renderCard ? renderCard(post) : renderPost(post)))}
       </div>
     </>
   );
