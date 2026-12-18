@@ -4,14 +4,35 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import transporter from "../config/mailer.js";
+import { clearLoginAttempts } from "../middleware/loginLimiter.js";
+
+const RESERVED_USERNAMES = ["admin", "administrator", "root", "blogo", "support", "moderator"];
+const adminEmail = () => (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
 export const registerUser = async (req, res, next) => {
     try {
-        const { username, email, password } = req.body;
+        const username = (req.body.username || "").trim();
+        const email = (req.body.email || "").toLowerCase().trim();
+        const password = req.body.password;
 
         if (!username || !email || !password) {
             return res.status(400).json({
                 success: false,
                 message: "All fields are required"
+            });
+        }
+
+        if (password.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 8 characters long"
+            });
+        }
+
+        // Nobody can sign up as (or pretend to be) the admin.
+        if (email === adminEmail() || RESERVED_USERNAMES.includes(username.toLowerCase())) {
+            return res.status(409).json({
+                success: false,
+                message: "Username or email already exists"
             });
         }
 
@@ -31,7 +52,8 @@ export const registerUser = async (req, res, next) => {
         const user = await User.create({
             username,
             email,
-            password: hashedPassword
+            password: hashedPassword,
+            role: "user"
         });
 
         res.status(201).json({
@@ -40,7 +62,8 @@ export const registerUser = async (req, res, next) => {
             user: {
                 id: user._id,
                 username: user.username,
-                email: user.email
+                email: user.email,
+                role: user.role
             }
         });
 
@@ -86,11 +109,22 @@ export const loginUser = async (req, res, next) => {
             });
         }
 
+        if (user.isBlocked) {
+            return res.status(403).json({
+                success: false,
+                message: "This account has been suspended"
+            });
+        }
+
         const token = jwt.sign(
-            { userId: user._id },
+            { userId: user._id, tv: user.tokenVersion || 0 },
             process.env.JWT_SECRET,
-            { expiresIn: "7d" }
+            // The admin session is shorter on purpose.
+            { expiresIn: user.role === "admin" ? "12h" : "7d" }
         );
+
+        clearLoginAttempts(req);
+        User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => {});
 
         res.status(200).json({
             success: true,
@@ -99,7 +133,8 @@ export const loginUser = async (req, res, next) => {
             user: {
                 id: user._id,
                 username: user.username,
-                email: user.email
+                email: user.email,
+                role: user.role
             }
         });
     } catch (error) {
@@ -124,7 +159,8 @@ export const forgotPassword = async (req, res, next) => {
             email: email.toLowerCase().trim()
         });
 
-        if (!user) {
+        // Unknown email, or the admin account (its password is managed on the server).
+        if (!user || user.role === "admin") {
             return res.status(200).json({
                 success: true,
                 message: "If the email is registered, an OTP will be sent"
@@ -145,12 +181,22 @@ export const forgotPassword = async (req, res, next) => {
             expiresAt: new Date(Date.now() + 5 * 60 * 1000)
         });
 
-        await transporter.sendMail({
-            from: process.env.EMAIL_USER,
-            to: user.email,
-            subject: "Blog Application - Password Reset OTP",
-            text: `Your password reset OTP is ${otp}. It expires in 5 minutes. Do not share this code with anyone.`
-        });
+        try {
+            await transporter.sendMail({
+                from: process.env.EMAIL_USER,
+                to: user.email,
+                subject: "Blogo - Your password reset code",
+                text: `Your Blogo password reset code is ${otp}. It expires in 5 minutes. Do not share this code with anyone.`
+            });
+        } catch (mailError) {
+            // The exact reason goes to the server log (Render > Logs).
+            console.error("[mail] Could not send the reset code:", mailError.message);
+            await PasswordReset.deleteMany({ user: user._id });
+            return res.status(502).json({
+                success: false,
+                message: "We couldn't send the email right now. Please try again in a few minutes."
+            });
+        }
 
         res.status(200).json({
             success: true,
@@ -298,6 +344,8 @@ export const resetPassword = async (req, res, next) => {
         }
 
         user.password = await bcrypt.hash(newPassword, 10);
+        // Sign out every other session after a reset.
+        user.tokenVersion = (user.tokenVersion || 0) + 1;
 
         await user.save();
 

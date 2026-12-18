@@ -1,23 +1,36 @@
 import jwt from "jsonwebtoken";
-const checkAuth = (req, res, next) => {
+import User from "../models/User.js";
+
+const reject = (res, status, message) =>
+    res.status(status).json({ success: false, message });
+
+
+const checkAuth = async (req, res, next) => {
     try {
         const authHeader = req.headers.authorization;
 
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
-            return res.status(401).json({
-                success: false,
-                message: "Authentication token is required"
-            });
+            return reject(res, 401, "Authentication token is required");
         }
+
         const token = authHeader.split(" ")[1];
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        const user = await User.findById(decoded.userId).select("role isBlocked tokenVersion");
+
+        if (!user || (decoded.tv || 0) !== (user.tokenVersion || 0)) {
+            return reject(res, 401, "Invalid or expired token");
+        }
+
+        if (user.isBlocked) {
+            return reject(res, 403, "This account has been suspended");
+        }
+
         req.userId = decoded.userId;
+        req.userRole = user.role;
         next();
     } catch (error) {
-        return res.status(401).json({
-            success: false,
-            message: "Invalid or expired token"
-        });
+        return reject(res, 401, "Invalid or expired token");
     }
 };
 
@@ -28,10 +41,7 @@ export const optionalAuth = (req, res, next) => {
     }
 
     if (!authHeader.startsWith("Bearer ")) {
-        return res.status(401).json({
-            success: false,
-            message: "Invalid authorization header"
-        });
+        return reject(res, 401, "Invalid authorization header");
     }
 
     try {
@@ -40,10 +50,7 @@ export const optionalAuth = (req, res, next) => {
         req.userId = decoded.userId;
         next();
     } catch (error) {
-        return res.status(401).json({
-            success: false,
-            message: "Invalid or expired token"
-        });
+        return reject(res, 401, "Invalid or expired token");
     }
 };
 

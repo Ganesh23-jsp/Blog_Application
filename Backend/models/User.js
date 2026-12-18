@@ -24,6 +24,24 @@ const userSchema = new mongoose.Schema({
     bio: {
         type: String,
         default: ""
+    },
+    
+    role: {
+        type: String,
+        enum: ["user", "admin"],
+        default: "user"
+    },
+    isBlocked: {
+        type: Boolean,
+        default: false
+    },
+    // Raising this number instantly invalidates every token issued before.
+    tokenVersion: {
+        type: Number,
+        default: 0
+    },
+    lastLoginAt: {
+        type: Date
     }
 }, {
     timestamps: true
