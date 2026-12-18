@@ -23,7 +23,19 @@ export const getProfile = async (req, res, next) => {
 
 export const updateProfile = async (req, res, next) => {
     try {
-        const { username, bio } = req.body;
+        const username = typeof req.body.username === "string" ? req.body.username.trim() : undefined;
+        const { bio } = req.body;
+
+        if (username !== undefined) {
+            if (!username) {
+                return res.status(400).json({ success: false, message: "Username can't be empty" });
+            }
+            const reserved = ["admin", "administrator", "root", "blogo", "support", "moderator"];
+            const taken = await User.exists({ username, _id: { $ne: req.userId } });
+            if (taken || reserved.includes(username.toLowerCase())) {
+                return res.status(409).json({ success: false, message: "That username is already taken" });
+            }
+        }
 
         const updatedUser = await User.findByIdAndUpdate(
             req.userId,

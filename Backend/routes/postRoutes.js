@@ -1,7 +1,8 @@
 import express from "express";
 import checkAuth, { optionalAuth } from "../middleware/checkAuth.js";
-import { createPost, getPosts, getPostById, updatePost, deletePost, getMyPosts, likePost, unlikePost } from "../controller/postController.js";
+import {createPost, getPosts,getPostById,updatePost,deletePost,getMyPosts,likePost,unlikePost,viewPost} from "../controller/postController.js";
 import upload from "../middleware/upload.js";
+
 const router = express.Router();
 
 router.post("/", checkAuth, upload.single("image"), createPost);
@@ -12,5 +13,6 @@ router.put("/:id", checkAuth, upload.single("image"), updatePost);
 router.delete("/:id", checkAuth, deletePost);
 router.put("/:id/like", checkAuth, likePost);
 router.delete("/:id/like", checkAuth, unlikePost);
+router.post("/:id/view", viewPost);
 
 export default router;
