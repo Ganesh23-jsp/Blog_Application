@@ -1,18 +1,20 @@
-import { Send, Trash2, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { Trash2, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { api } from "../lib/api";
-import { splitContent } from "../lib/posts";
+import { describePost, timeAgo } from "../lib/posts";
+import Avatar from "./Avatar";
+import Overlay from "./Overlay";
 
 export default function CommentsModal({ post, onClose }) {
-  const { userId, isAuthed } = useAuth();
+  const { user, userId, isAuthed } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
-  const inputRef = useRef(null);
+  const listRef = useRef(null);
+  const close = useCallback(() => onClose(), [onClose]);
 
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -20,37 +22,26 @@ export default function CommentsModal({ post, onClose }) {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
 
+  const info = describePost(post);
+
   useEffect(() => {
     let cancelled = false;
     api
       .comments(post._id)
-      .then((data) => {
-        if (!cancelled) setComments(data.comments || []);
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err.message);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+      .then((data) => !cancelled && setComments(data.comments || []))
+      .catch((err) => !cancelled && setError(err.message))
+      .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
     };
   }, [post._id]);
-
-  useEffect(() => {
-    const onKey = (event) => event.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    inputRef.current?.focus();
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
 
   const send = async (event) => {
     event.preventDefault();
     const value = text.trim();
     if (!value || sending) return;
     if (!isAuthed) {
-      onClose();
+      close();
       navigate("/login", { state: { from: location.pathname } });
       return;
     }
@@ -59,6 +50,7 @@ export default function CommentsModal({ post, onClose }) {
       const data = await api.addComment(post._id, value);
       setComments((current) => [data.comment, ...current]);
       setText("");
+      listRef.current?.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       toast(err.message);
     } finally {
@@ -75,30 +67,47 @@ export default function CommentsModal({ post, onClose }) {
     }
   };
 
-  const title = splitContent(post.content).title;
-
-  return createPortal(
-    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <section className="modal modal--comments glass" role="dialog" aria-modal="true" aria-label={`Comments on ${title}`}>
-        <header className="modal__head">
+  return (
+    <Overlay onClose={close}>
+      <section className="ig glass glass--strong" role="dialog" aria-modal="true" aria-label="Comments">
+        <header className="ig__head">
           <h2>Comments</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close comments">
-            <X size={16} aria-hidden="true" />
+          <button type="button" className="icon-btn icon-btn--sm" onClick={close} aria-label="Close comments">
+            <X size={15} aria-hidden="true" />
           </button>
         </header>
 
-        <div className="comment-list">
-          {loading && <p className="muted">Loading comments…</p>}
+        <div className="ig__list" ref={listRef}>
+          <div className="ig__row ig__row--caption">
+            <Avatar name={info.authorName} src={info.authorImage} size={34} />
+            <div className="ig__body">
+              <p>
+                <strong>{info.authorName}</strong> {info.isPulse ? info.text : info.title}
+              </p>
+              <span className="ig__meta">{info.ago}</span>
+            </div>
+          </div>
+
+          {loading && <p className="ig__empty">Loading comments…</p>}
           {error && <p className="notice notice--error">{error}</p>}
-          {!loading && !error && comments.length === 0 && <p className="muted">No comments yet. Say something kind.</p>}
+          {!loading && !error && comments.length === 0 && (
+            <div className="ig__empty">
+              <strong>No comments yet.</strong>
+              <span>Start the conversation.</span>
+            </div>
+          )}
+
           {comments.map((comment) => (
-            <div key={comment._id} className="comment glass-soft">
-              <div>
-                <p className="comment__author">@{comment.author?.username || "unknown"}</p>
-                <p className="comment__text">{comment.text}</p>
+            <div key={comment._id} className="ig__row">
+              <Avatar name={comment.author?.username || "?"} src={comment.author?.profileImage} size={34} />
+              <div className="ig__body">
+                <p>
+                  <strong>{comment.author?.username || "unknown"}</strong> {comment.text}
+                </p>
+                <span className="ig__meta">{timeAgo(comment.createdAt)}</span>
               </div>
               {comment.author?._id === userId && (
-                <button type="button" className="icon-btn icon-btn--sm" onClick={() => remove(comment._id)} aria-label="Delete comment">
+                <button type="button" className="ig__delete" onClick={() => remove(comment._id)} aria-label="Delete comment">
                   <Trash2 size={14} aria-hidden="true" />
                 </button>
               )}
@@ -106,21 +115,21 @@ export default function CommentsModal({ post, onClose }) {
           ))}
         </div>
 
-        <form className="comment-form glass-soft" onSubmit={send}>
+        <form className="ig__form" onSubmit={send}>
+          <Avatar name={user?.username || "?"} size={32} />
           <input
-            ref={inputRef}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={isAuthed ? "Write a comment…" : "Sign in to write a comment…"}
-            aria-label="Write a comment"
+            placeholder={isAuthed ? "Add a comment…" : "Sign in to add a comment…"}
+            aria-label="Add a comment"
             maxLength={500}
+            autoFocus
           />
-          <button type="submit" className="icon-btn" disabled={sending || !text.trim()} aria-label="Send comment">
-            <Send size={15} aria-hidden="true" />
+          <button type="submit" className="ig__post" disabled={sending || !text.trim()}>
+            Post
           </button>
         </form>
       </section>
-    </div>,
-    document.body
+    </Overlay>
   );
 }

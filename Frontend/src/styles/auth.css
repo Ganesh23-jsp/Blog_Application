@@ -1,3 +1,7 @@
+
+
+
+
 .auth-page {
   display: grid;
   place-items: center;
@@ -17,7 +21,7 @@
 .auth-card h1 {
   font-family: var(--serif);
   font-size: clamp(34px, 7vw, 44px);
-  font-weight: 400;
+  font-weight: 700;
   line-height: 1.05;
 }
 
@@ -56,6 +60,7 @@
   text-decoration: none;
 }
 
+
 .ios-panel {
   display: flex;
   flex-direction: column;
@@ -79,7 +84,7 @@
 .ios-hero h1 {
   font-family: var(--serif);
   font-size: clamp(36px, 8vw, 46px);
-  font-weight: 400;
+  font-weight: 700;
   line-height: 1.05;
 }
 
@@ -88,8 +93,9 @@
   color: var(--ink-2);
 }
 
+
 .glass-ios {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.38));
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.5));
   border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow: 0 14px 36px rgba(70, 55, 130, 0.12), inset 0 1px 0 #fff;
   -webkit-backdrop-filter: blur(28px) saturate(190%);
@@ -109,6 +115,7 @@
   min-height: 56px;
   padding: 10px 16px 10px 14px;
 }
+
 
 .ios-row + .ios-row::before {
   content: "";
@@ -160,6 +167,7 @@
   text-align: center;
 }
 
+
 .glass-icon {
   --size: 32px;
   position: relative;
@@ -178,6 +186,7 @@
     0 3px 8px color-mix(in srgb, var(--c2) 40%, transparent);
 }
 
+
 .glass-icon::before {
   content: "";
   position: absolute;
@@ -191,6 +200,7 @@
   z-index: 1;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.28));
 }
+
 
 .ios-switch {
   position: relative;

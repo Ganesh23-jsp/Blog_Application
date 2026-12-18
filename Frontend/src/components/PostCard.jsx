@@ -1,91 +1,89 @@
-import { Bookmark, Check, ClipboardList, Heart, MessageCircle } from "lucide-react";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { usePostActions } from "../hooks/usePostActions";
+import { ArrowUpRight } from "lucide-react";
+import { useOpenPost } from "../hooks/useOpenPost";
 import { describePost } from "../lib/posts";
-import CommentsModal from "./CommentsModal";
+import Avatar from "./Avatar";
+import CategoryChip from "./CategoryChip";
+import PostActions, { SaveButton } from "./PostActions";
+import Scene from "./Scene";
 
-export default function PostCard({ post, authorName, extraActions }) {
-  const navigate = useNavigate();
-  const { liked, likes, saved, copied, like, toggleSave, copyLink } = usePostActions(post);
-  const [commentsOpen, setCommentsOpen] = useState(false);
-  const { title, excerpt, minutes, date } = describePost(post);
-  const handle = authorName || post.author?.username || "unknown";
+export default function PostCard({ post, variant = "row", authorName, extraActions }) {
+  const open = useOpenPost();
+  const data = describePost(post);
+  const name = authorName || data.authorName;
 
-  const openArticle = () => navigate(`/article/${post._id}`);
   const fromControl = (event) => Boolean(event.target.closest("button, a, input"));
-
-  const handleClick = (event) => {
-    if (fromControl(event)) return;
-    if (window.matchMedia("(pointer: coarse)").matches) openArticle();
+  const onClick = (event) => {
+    if (!fromControl(event) && window.matchMedia("(pointer: coarse)").matches) open(post._id);
   };
-  const handleDoubleClick = (event) => {
-    if (!fromControl(event)) openArticle();
+  const onDoubleClick = (event) => {
+    if (!fromControl(event)) open(post._id);
   };
-  const handleKeyDown = (event) => {
-    if (event.target === event.currentTarget && event.key === "Enter") openArticle();
+  const onKeyDown = (event) => {
+    if (event.target === event.currentTarget && event.key === "Enter") open(post._id);
   };
 
-  return (
-    <>
-      <article
-        className="post-card glass"
-        tabIndex={0}
-        onClick={handleClick}
-        onDoubleClick={handleDoubleClick}
-        onKeyDown={handleKeyDown}
-        aria-label={`${title}, by ${handle}`}
-      >
-        {post.imageUrl && (
-          <div className="post-card__media">
-            <img src={post.imageUrl} alt="" loading="lazy" draggable="false" />
-          </div>
-        )}
+  const readMore = (
+    <button type="button" className="read-more" onClick={() => open(post._id)}>
+      Read More <ArrowUpRight size={14} aria-hidden="true" />
+    </button>
+  );
 
-        <div className="post-card__body">
-          <div className="post-card__top">
-            <p className="meta">
-              <span className="meta__handle">@{handle}</span>
-              <span>{date}</span>
-              <span>{minutes} min read</span>
-            </p>
-            <button
-              type="button"
-              className={`icon-btn${saved ? " is-on" : ""}`}
-              onClick={toggleSave}
-              aria-pressed={saved}
-              aria-label={saved ? "Remove from saved" : "Save story"}
-            >
-              <Bookmark size={16} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
-            </button>
+  if (variant === "tile") {
+    return (
+      <article className="tile glass" tabIndex={0} onClick={onClick} onDoubleClick={onDoubleClick} onKeyDown={onKeyDown} aria-label={data.title}>
+        <div className="tile__media">
+          {data.imageUrl ? <img src={data.imageUrl} alt="" loading="lazy" draggable="false" /> : <Scene kind="auto" seed={data.category} />}
+        </div>
+        <div className="tile__body">
+          <p className="meta">
+            <CategoryChip category={data.category} />
+            <span>{data.minutes} min read</span>
+          </p>
+          <h2 className="tile__title">{data.title}</h2>
+          {data.excerpt && <p className="tile__excerpt">{data.excerpt}</p>}
+          <div className="tile__foot">
+            <span className="byline">
+              <Avatar name={name} src={data.authorImage} size={30} />
+              <strong>{name}</strong>
+            </span>
+            {readMore}
           </div>
-
-          <h2 className="post-card__title">{title}</h2>
-          {excerpt && <p className="post-card__excerpt">{excerpt}</p>}
-
-          <div className="actions">
-            <button
-              type="button"
-              className={`pill${liked ? " is-on" : ""}`}
-              onClick={like}
-              aria-pressed={liked}
-              aria-label={liked ? `Liked, ${likes} likes` : `Like, ${likes} likes`}
-            >
-              <Heart size={15} fill={liked ? "currentColor" : "none"} aria-hidden="true" />
-              <span>{likes}</span>
-            </button>
-            <button type="button" className="pill pill--icon" onClick={() => setCommentsOpen(true)} aria-label="Open comments">
-              <MessageCircle size={15} aria-hidden="true" />
-            </button>
-            <button type="button" className="pill pill--icon" onClick={copyLink} aria-label="Copy link to story">
-              {copied ? <Check size={15} aria-hidden="true" /> : <ClipboardList size={15} aria-hidden="true" />}
-            </button>
-            {extraActions}
-          </div>
+          <PostActions post={post}>{extraActions}</PostActions>
         </div>
       </article>
+    );
+  }
 
-      {commentsOpen && <CommentsModal post={post} onClose={() => setCommentsOpen(false)} />}
-    </>
+  return (
+    <article className="post-card glass" tabIndex={0} onClick={onClick} onDoubleClick={onDoubleClick} onKeyDown={onKeyDown} aria-label={`${data.title}, by ${name}`}>
+      {data.imageUrl && (
+        <div className="post-card__media">
+          <img src={data.imageUrl} alt="" loading="lazy" draggable="false" />
+        </div>
+      )}
+
+      <div className="post-card__body">
+        <div className="post-card__top">
+          <p className="meta">
+            <CategoryChip category={data.category} />
+            <span>{data.minutes} min read</span>
+            <span>{data.date}</span>
+          </p>
+          <SaveButton post={post} />
+        </div>
+
+        <h2 className="post-card__title">{data.title}</h2>
+        {data.excerpt && <p className="post-card__excerpt">{data.excerpt}</p>}
+
+        <div className="post-card__foot">
+          <PostActions post={post}>{extraActions}</PostActions>
+          <span className="byline">
+            <Avatar name={name} src={data.authorImage} size={28} />
+            <strong>{name}</strong>
+          </span>
+          {readMore}
+        </div>
+      </div>
+    </article>
   );
 }

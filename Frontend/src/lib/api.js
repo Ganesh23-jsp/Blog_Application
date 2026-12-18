@@ -102,6 +102,7 @@ export const api = {
   deletePost: (id) => request(`/api/posts/${id}`, { method: "DELETE", auth: "required" }),
   likePost: (id) => request(`/api/posts/${id}/like`, { method: "PUT", auth: "required" }),
   unlikePost: (id) => request(`/api/posts/${id}/like`, { method: "DELETE", auth: "required" }),
+  viewPost: (id) => request(`/api/posts/${id}/view`, { method: "POST", auth: "none" }),
 
   comments: (postId) => request(`/api/comments/${postId}`, { auth: "none" }),
   addComment: (postId, text) =>
@@ -112,4 +113,22 @@ export const api = {
   savedPosts: () => request("/api/saved-posts", { auth: "required" }),
   savePost: (postId) => request(`/api/saved-posts/${postId}`, { method: "POST", auth: "required" }),
   unsavePost: (postId) => request(`/api/saved-posts/${postId}`, { method: "DELETE", auth: "required" }),
+};
+
+const query = (params = {}) => {
+  const clean = Object.entries(params).filter(([, v]) => v !== undefined && v !== "" && v !== null);
+  return clean.length ? `?${new URLSearchParams(clean).toString()}` : "";
+};
+
+export const adminApi = {
+  overview: () => request("/api/admin/overview", { auth: "required" }),
+  analytics: (days, sortBy) => request(`/api/admin/analytics${query({ days, sortBy })}`, { auth: "required" }),
+  users: (params) => request(`/api/admin/users${query(params)}`, { auth: "required" }),
+  setBlocked: (id, blocked) =>
+    request(`/api/admin/users/${id}/status`, { method: "PATCH", body: { blocked }, auth: "required" }),
+  deleteUser: (id) => request(`/api/admin/users/${id}`, { method: "DELETE", auth: "required" }),
+  posts: (params) => request(`/api/admin/posts${query(params)}`, { auth: "required" }),
+  deletePost: (id) => request(`/api/admin/posts/${id}`, { method: "DELETE", auth: "required" }),
+  comments: (params) => request(`/api/admin/comments${query(params)}`, { auth: "required" }),
+  deleteComment: (id) => request(`/api/admin/comments/${id}`, { method: "DELETE", auth: "required" }),
 };
