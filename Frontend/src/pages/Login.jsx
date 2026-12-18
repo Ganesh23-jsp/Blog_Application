@@ -23,7 +23,7 @@ export default function Login() {
     try {
       const data = await api.login(identifier.trim(), password);
       signIn(data.token);
-      navigate(location.state?.from || "/", { replace: true });
+      navigate(data.user?.role === "admin" ? "/admin" : location.state?.from || "/home", { replace: true });
     } catch (err) {
       setError(err.message);
       setBusy(false);

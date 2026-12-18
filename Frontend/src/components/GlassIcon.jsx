@@ -1,3 +1,4 @@
+/* iPhone-Settings style app icon: a coloured squircle with a glass shine. */
 const TINTS = {
   blue: ["#62b0ff", "#1f6fe5"],
   pink: ["#ff8aa8", "#e5306a"],

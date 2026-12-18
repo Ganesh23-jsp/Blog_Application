@@ -1,37 +1,36 @@
 import { ImagePlus, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useObjectUrl } from "../hooks/useObjectUrl";
-import { createPortal } from "react-dom";
 import { api } from "../lib/api";
-import { buildContent, splitContent } from "../lib/posts";
+import { CATEGORIES, PULSE_MAX, charCount, clampChars, describePost } from "../lib/posts";
+import Overlay from "./Overlay";
 
+/* Edit an article (title, story, category, picture) or a Pulse (text, category). */
 export default function EditStoryModal({ post, onClose, onSaved }) {
-  const initial = useMemo(() => splitContent(post.content), [post.content]);
-  const [title, setTitle] = useState(initial.title);
-  const [story, setStory] = useState(initial.paragraphs.join("\n\n"));
+  const info = useMemo(() => describePost(post), [post]);
+  const isPulse = info.isPulse;
+
+  const [title, setTitle] = useState(info.title);
+  const [story, setStory] = useState(isPulse ? info.text : info.paragraphs.join("\n\n"));
+  const [category, setCategory] = useState(info.category);
   const [file, setFile] = useState(null);
+  const preview = useObjectUrl(file);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    const onKey = (event) => event.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  const preview = useObjectUrl(file);
-
   const submit = async (event) => {
     event.preventDefault();
-    if (!title.trim()) {
-      setError("Give your story a title.");
+    if (isPulse ? !story.trim() : !title.trim()) {
+      setError(isPulse ? "Write something first." : "Give your story a title.");
       return;
     }
     setSaving(true);
     setError("");
     try {
       const form = new FormData();
-      form.append("content", buildContent(title, story));
+      form.append("content", story);
+      form.append("category", category);
+      if (!isPulse) form.append("title", title);
       if (file) form.append("image", file);
       const data = await api.updatePost(post._id, form);
       onSaved(data.post);
@@ -43,33 +42,58 @@ export default function EditStoryModal({ post, onClose, onSaved }) {
 
   const shownImage = preview || post.imageUrl;
 
-  return createPortal(
-    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <form className="modal modal--edit glass" onSubmit={submit} role="dialog" aria-modal="true" aria-label="Edit story">
+  return (
+    <Overlay onClose={onClose}>
+      <form className="modal modal--edit glass glass--strong" onSubmit={submit} role="dialog" aria-modal="true" aria-label="Edit">
         <header className="modal__head">
-          <h2>Edit story</h2>
+          <h2>{isPulse ? "Edit Pulse" : "Edit story"}</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
             <X size={16} aria-hidden="true" />
           </button>
         </header>
 
+        {!isPulse && (
+          <div className="field">
+            <label htmlFor="edit-title">Title</label>
+            <input id="edit-title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} />
+          </div>
+        )}
+
         <div className="field">
-          <label htmlFor="edit-title">Title</label>
-          <input id="edit-title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} />
-        </div>
-        <div className="field">
-          <label htmlFor="edit-story">Story</label>
-          <textarea id="edit-story" className="input input--area" rows={8} value={story} onChange={(e) => setStory(e.target.value)} />
+          <label htmlFor="edit-story">{isPulse ? "Your Pulse" : "Story"}</label>
+          <textarea
+            id="edit-story"
+            className="input input--area"
+            rows={isPulse ? 3 : 8}
+            value={story}
+            onChange={(e) => setStory(isPulse ? clampChars(e.target.value) : e.target.value)}
+          />
+          {isPulse && (
+            <p className={`hint${charCount(story) >= PULSE_MAX ? " hint--limit" : ""}`}>
+              {charCount(story)}/{PULSE_MAX}
+            </p>
+          )}
         </div>
 
-        <div className="upload-row">
-          <label className="icon-btn icon-btn--file" title="Replace picture">
-            <ImagePlus size={16} aria-hidden="true" />
-            <input type="file" accept="image/*" hidden onChange={(e) => setFile(e.target.files?.[0] || null)} />
-            <span className="sr-only">Replace picture</span>
-          </label>
-          {shownImage && <img className="upload-row__thumb" src={shownImage} alt="Current story" />}
+        <div className="field">
+          <label htmlFor="edit-category">Category</label>
+          <select id="edit-category" className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
+            {CATEGORIES.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
         </div>
+
+        {!isPulse && (
+          <div className="upload-row">
+            <label className="icon-btn icon-btn--file" title="Replace picture">
+              <ImagePlus size={16} aria-hidden="true" />
+              <input type="file" accept="image/*" hidden onChange={(e) => setFile(e.target.files?.[0] || null)} />
+              <span className="sr-only">Replace picture</span>
+            </label>
+            {shownImage && <img className="upload-row__thumb" src={shownImage} alt="Current story" />}
+          </div>
+        )}
 
         {error && (
           <p className="notice notice--error" role="alert">
@@ -86,7 +110,6 @@ export default function EditStoryModal({ post, onClose, onSaved }) {
           </button>
         </div>
       </form>
-    </div>,
-    document.body
+    </Overlay>
   );
 }

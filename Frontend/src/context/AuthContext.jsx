@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api, clearToken, getToken, getUserIdFromToken, setToken } from "../lib/api";
 
@@ -7,12 +8,14 @@ export function AuthProvider({ children }) {
   const [token, setTokenState] = useState(() => getToken());
   const [profile, setProfile] = useState(null);
 
+  // Keep React in sync whenever the token is set or cleared anywhere.
   useEffect(() => {
     const sync = () => setTokenState(getToken());
     window.addEventListener("auth-change", sync);
     return () => window.removeEventListener("auth-change", sync);
   }, []);
 
+  // Load "who am I" (username, email) whenever a token exists.
   useEffect(() => {
     if (!token) return undefined;
     let cancelled = false;
@@ -29,6 +32,7 @@ export function AuthProvider({ children }) {
 
   const signIn = useCallback((newToken) => setToken(newToken), []);
   const signOut = useCallback(() => clearToken(), []);
+  // Lets the Edit profile page refresh the name shown in the sidebar.
   const updateUser = useCallback((nextUser) => setProfile(nextUser), []);
 
   const value = useMemo(
@@ -37,6 +41,8 @@ export function AuthProvider({ children }) {
       user: token ? profile : null,
       userId: getUserIdFromToken(token),
       isAuthed: Boolean(token),
+      isAdmin: Boolean(token && profile?.role === "admin"),
+      profileReady: !token || Boolean(profile),
       signIn,
       signOut,
       updateUser,

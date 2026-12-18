@@ -1,3 +1,6 @@
+/* ==========================================================
+   Forms: fields, inputs, compose card, settings cards
+   ========================================================== */
 .card {
   padding: 22px;
   border-radius: var(--r-xl);
@@ -6,7 +9,7 @@
 .card__title {
   font-family: var(--serif);
   font-size: 26px;
-  font-weight: 400;
+  font-weight: 700;
 }
 
 .form-card {
@@ -43,8 +46,8 @@
   width: 100%;
   min-height: 46px;
   padding: 0 16px;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  border-radius: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   font-size: 14px;
   color: var(--ink);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.6));
@@ -58,7 +61,7 @@
 
 .input:focus {
   outline: 0;
-  box-shadow: 0 0 0 2px rgba(118, 86, 201, 0.55);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.4);
 }
 
 .input--area {
@@ -111,4 +114,70 @@
   border-radius: 20px;
   font-size: 13px;
   font-weight: 500;
+}
+
+.field__label {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.input--pulse {
+  min-height: 96px;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.hint--counter {
+  align-self: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
+.hint--limit {
+  font-weight: 700;
+  color: var(--danger);
+}
+
+select.input {
+  appearance: auto;
+}
+
+/* Article / Pulse toggle row */
+.mode-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(227, 236, 255, 0.8), rgba(237, 232, 251, 0.7));
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+.mode-row__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  color: #fff;
+  background: var(--blue);
+}
+
+.mode-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.mode-row__text strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.field .filters {
+  margin-top: 0;
 }

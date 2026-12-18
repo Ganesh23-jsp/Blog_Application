@@ -1,0 +1,163 @@
+/* ==========================================================
+   Reading card (double-click / Read More) — modal look from
+   the landing page design, with glass kept.
+   ========================================================== */
+.reader {
+  position: relative;
+  display: flex;
+  width: min(660px, 100%);
+  max-height: min(90vh, 860px);
+  overflow: hidden;
+  border-radius: 24px;
+  box-shadow: 0 30px 80px rgba(20, 24, 70, 0.28), inset 0 1px 0 #fff;
+}
+
+.reader--empty {
+  padding: 40px;
+  justify-content: center;
+}
+
+.reader__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink-2);
+  background: #ece9fb;
+}
+
+.reader__close:hover {
+  color: var(--ink);
+  background: #e0dcf7;
+}
+
+.reader__scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 30px 32px 28px;
+  overflow-y: auto;
+}
+
+.reader__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-right: 44px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--purple);
+}
+
+.reader__title {
+  margin-top: 12px;
+  font-family: var(--serif);
+  font-size: clamp(28px, 4.4vw, 40px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.reader__pulse {
+  margin-top: 14px;
+  font-family: var(--serif);
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.reader__pulse::before {
+  content: "\201C";
+  color: var(--purple);
+}
+
+.reader__pulse::after {
+  content: "\201D";
+  color: var(--purple);
+}
+
+.reader__author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 18px;
+  font-size: 14px;
+}
+
+.reader__text p {
+  margin-bottom: 1em;
+  font-size: 16.5px;
+  line-height: 1.8;
+  color: var(--ink-2);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.reader__text p:first-child {
+  font-size: 17.5px;
+  color: var(--ink);
+}
+
+/* The picture sits below the text.
+   To show it above the text (as in the landing page sample),
+   change `order: 1` to `order: -1`. */
+.reader__figure {
+  order: 1;
+  margin: 6px 0 16px;
+}
+
+.reader__figure button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  cursor: zoom-in;
+}
+
+.reader__figure img {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+}
+
+.reader__scene {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.reader__foot {
+  order: 2;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.reader__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 560px) {
+  .reader__scroll {
+    padding: 24px 20px 22px;
+  }
+}

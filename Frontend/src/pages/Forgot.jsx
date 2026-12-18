@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Logo from "../components/Logo";
 import { api } from "../lib/api";
 
+/* Three steps: email -> 6-digit code -> new password. */
 export default function Forgot() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);

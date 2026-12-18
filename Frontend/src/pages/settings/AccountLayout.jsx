@@ -2,6 +2,7 @@ import { ArrowLeft, LayoutGrid, Layers, Lock, LogOut, User } from "lucide-react"
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
+/* Shared frame for the three Settings screens: top bar + left menu. */
 export default function AccountLayout() {
   const navigate = useNavigate();
   const { signOut } = useAuth();
@@ -39,7 +40,7 @@ export default function AccountLayout() {
           </nav>
 
           <div className="acct__side-foot">
-            <Link to="/" className="acct__link">
+            <Link to="/home" className="acct__link">
               <ArrowLeft size={16} aria-hidden="true" /> Back to Blogo
             </Link>
             <button type="button" className="acct__link" onClick={logout}>

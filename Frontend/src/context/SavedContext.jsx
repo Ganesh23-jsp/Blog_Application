@@ -1,9 +1,11 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api } from "../lib/api";
 import { useAuth } from "./AuthContext";
 
 const SavedContext = createContext(null);
 
+/* Bookmarks, stored in the database through /api/saved-posts. */
 export function SavedProvider({ children }) {
   const { token } = useAuth();
   const [items, setItems] = useState([]);
@@ -11,6 +13,7 @@ export function SavedProvider({ children }) {
 
   const refresh = useCallback(async () => {
     const data = await api.savedPosts();
+    // A saved post can be null if the original post was deleted.
     setItems((data.savedPosts || []).map((entry) => entry.post).filter(Boolean));
   }, []);
 
@@ -34,6 +37,7 @@ export function SavedProvider({ children }) {
   const savedPosts = useMemo(() => (token ? items : []), [token, items]);
   const savedIds = useMemo(() => new Set(savedPosts.map((post) => post._id)), [savedPosts]);
 
+  // Save if not saved, remove if saved.
   const toggle = useCallback(
     async (postId) => {
       const isSaved = savedIds.has(postId);
