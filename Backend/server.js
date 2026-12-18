@@ -16,7 +16,6 @@ import { mailConfigStatus } from "./config/mailer.js";
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Render (and most hosts) sit behind a proxy; this makes req.ip the real visitor IP.
 app.set("trust proxy", 1);
 
 app.use(cors());
@@ -37,8 +36,7 @@ app.get("/about", (req, res) => {
     });
 });
 
-// Open https://<your-backend>/api/health after deploying to see what is configured.
-// It only shows true/false, never the secrets themselves.
+
 app.get("/api/health", (req, res) => {
     res.status(200).json({
         success: true,
