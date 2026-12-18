@@ -1,8 +1,8 @@
-/* ==========================================================
-   Blogo — design tokens and shared building blocks
-   (blue + purple on soft lavender, Playfair Display + DM Sans,
-   with the glass surfaces kept)
-   ========================================================== */
+
+
+
+
+
 :root {
   --blue: #2563eb;
   --blue-d: #1d4ed8;
@@ -17,7 +17,7 @@
   --danger: #b4284d;
   --success: #1f7a4d;
 
-  /* older names, kept so every stylesheet shares the same palette */
+
   --violet: var(--purple);
   --violet-2: var(--blue);
 
@@ -123,7 +123,7 @@ em {
   color: var(--purple);
 }
 
-/* ---------- glass surfaces ---------- */
+
 .glass {
   background: var(--glass-fill);
   border: 1px solid var(--glass-border);
@@ -146,7 +146,7 @@ em {
   backdrop-filter: blur(14px);
 }
 
-/* ---------- logo ---------- */
+
 .logo {
   display: inline-flex;
   align-items: center;
@@ -191,7 +191,7 @@ em {
   font-size: 20px;
 }
 
-/* ---------- buttons ---------- */
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -312,7 +312,7 @@ em {
   color: var(--blue);
 }
 
-/* like / comment / copy pills */
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -370,7 +370,7 @@ em {
   border: 1px solid rgba(107, 79, 187, 0.2);
 }
 
-/* ---------- category chips ---------- */
+
 .chip,
 .filter {
   --tone-bg: #eceef8;
@@ -413,7 +413,7 @@ em {
   background: var(--tone-bg);
 }
 
-/* ---------- filters + tabs ---------- */
+
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -502,7 +502,7 @@ em {
   color: var(--ink-3);
 }
 
-/* ---------- small shared pieces ---------- */
+
 .avatar {
   display: inline-grid;
   flex: none;

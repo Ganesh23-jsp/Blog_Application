@@ -6,14 +6,6 @@ import CategoryChip from "./CategoryChip";
 import PostActions, { SaveButton } from "./PostActions";
 import Scene from "./Scene";
 
-/*
- * An article card.
- *   variant "row":  picture on the left (30% of the card) - Home, Explore, Saved
- *   variant "tile": picture on top, like the landing page cards - My Blogs
- *
- * single click  -> selects the card (glass highlight)
- * double click / Enter / "Read More" / a tap on touch screens -> opens the reader
- */
 export default function PostCard({ post, variant = "row", authorName, extraActions }) {
   const open = useOpenPost();
   const data = describePost(post);

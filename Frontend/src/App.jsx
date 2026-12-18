@@ -30,7 +30,6 @@ import SettingsOverview from "./pages/settings/SettingsOverview";
 
 function AppRoutes() {
   const location = useLocation();
-  // When a post is opened from a list, the list stays on screen behind the reading card.
   const background = location.state?.background;
 
   return (
@@ -40,7 +39,6 @@ function AppRoutes() {
         <Route path="/home" element={<Home />} />
         <Route path="/explore" element={<Explore />} />
         <Route path="/pulse" element={<Pulse />} />
-        {/* a shared link opened directly: the home feed behind, the story on top */}
         <Route
           path="/article/:id"
           element={
@@ -78,7 +76,6 @@ function AppRoutes() {
           </Route>
         </Route>
 
-        {/* old URLs from earlier versions */}
         <Route path="/myblog" element={<Navigate to="/myblogs" replace />} />
         <Route path="/createblog" element={<Navigate to="/newstory" replace />} />
         <Route path="/signup" element={<Navigate to="/register" replace />} />

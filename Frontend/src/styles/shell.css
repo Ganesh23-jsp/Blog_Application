@@ -1,6 +1,6 @@
-/* ==========================================================
-   App shell: sidebar, page column, right rail, headings
-   ========================================================== */
+
+
+
 .shell {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
@@ -22,7 +22,7 @@
   padding-top: 6px;
 }
 
-/* ---------- sidebar ---------- */
+
 .sidebar {
   position: sticky;
   top: 20px;
@@ -108,7 +108,7 @@
   text-decoration: none;
 }
 
-/* ---------- right rail ---------- */
+
 .rail {
   position: sticky;
   top: 20px;
@@ -256,7 +256,7 @@
   color: var(--ink-3);
 }
 
-/* ---------- page heading ---------- */
+
 .page-heading {
   margin-bottom: 18px;
 }
@@ -384,7 +384,7 @@
   margin-top: 8px;
 }
 
-/* ---------- responsive ---------- */
+
 @media (max-width: 1160px) {
   .shell--rail {
     grid-template-columns: 240px minmax(0, 1fr);

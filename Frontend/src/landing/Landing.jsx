@@ -14,7 +14,6 @@ import { SAMPLE_POSTS, STEPS } from "./content";
 
 const STEP_ICONS = { UserPlus, BookOpen, Pencil, MessageCircle, User };
 
-/* The first page everybody sees. Signed-in people go straight to their feed. */
 export default function Landing() {
   const { isAuthed } = useAuth();
   const [open, setOpen] = useState(null);
@@ -27,7 +26,6 @@ export default function Landing() {
     <div className="landing" id="top">
       <LandingNav />
 
-      {/* ---------- hero ---------- */}
       <section className="hero">
         <div className="hero__text">
           <p className="pill-tag">
@@ -90,7 +88,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ---------- 01 discover ---------- */}
       <section className="split" id="discover">
         <div className="split__text">
           <p className="kicker">01 / Discover</p>
@@ -112,7 +109,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ---------- 02 editor's picks ---------- */}
       <section className="picks" id="picks">
         <p className="kicker">02 / Editor&apos;s picks</p>
         <h2>Stories Worth Your Time.</h2>
@@ -145,7 +141,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ---------- 03 create & publish ---------- */}
       <section className="split split--reverse" id="create">
         <div className="split__visual">
           <div className="frame frame--photo">
@@ -199,7 +194,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ---------- 04 community ---------- */}
       <section className="split community" id="demo">
         <div className="split__text">
           <p className="kicker">04 / Community</p>
@@ -214,7 +208,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ---------- quote ---------- */}
       <section className="quote">
         <span className="quote__mark" aria-hidden="true">
           &ldquo;
@@ -222,7 +215,6 @@ export default function Landing() {
         <blockquote>A story is never just words on a page; it&apos;s a piece of someone, waiting to connect with someone else.</blockquote>
       </section>
 
-      {/* ---------- 05 how it works ---------- */}
       <section className="how" id="about">
         <p className="kicker kicker--center">05 / How it works</p>
         <h2>From Your Thoughts to the World.</h2>
@@ -244,7 +236,6 @@ export default function Landing() {
         </ol>
       </section>
 
-      {/* ---------- call to action ---------- */}
       <section className="cta">
         <span className="cta__spark cta__spark--a" aria-hidden="true">
           <Sparkles size={20} />

@@ -1,8 +1,5 @@
 import { apiUrl } from "../config/api";
 
-/* ------------------------------------------------------------------ */
-/* Token helpers (the token lives in sessionStorage, same as before)   */
-/* ------------------------------------------------------------------ */
 const TOKEN_KEY = "token";
 
 export const getToken = () => sessionStorage.getItem(TOKEN_KEY);
@@ -17,7 +14,6 @@ export function clearToken() {
   window.dispatchEvent(new Event("auth-change"));
 }
 
-// The JWT payload is { userId, iat, exp }. We only read it to know "who am I".
 export function getUserIdFromToken(token) {
   if (!token) return "";
   try {
@@ -28,9 +24,6 @@ export function getUserIdFromToken(token) {
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* One fetch wrapper for every request                                 */
-/* ------------------------------------------------------------------ */
 export class ApiError extends Error {
   constructor(message, status = 0) {
     super(message);
@@ -39,11 +32,6 @@ export class ApiError extends Error {
   }
 }
 
-/**
- * auth: "required" -> must be signed in (Authorization header is sent)
- *       "optional" -> header is sent when signed in (e.g. GET /api/posts)
- *       "none"     -> never sends a token (login, register, OTP...)
- */
 async function request(path, { method = "GET", body, form, auth = "optional" } = {}) {
   const token = getToken();
 
@@ -69,8 +57,6 @@ async function request(path, { method = "GET", body, form, auth = "optional" } =
   const data = await response.json().catch(() => ({}));
 
   if (response.status === 401 && token && auth !== "none") {
-    // Expired or invalid token: sign the person out, and for public pages
-    // (like the feed) quietly retry as a guest.
     clearToken();
     if (auth === "optional") return request(path, { method, body, form, auth: "none" });
     throw new ApiError("Your session has expired. Please sign in again.", 401);
@@ -82,11 +68,7 @@ async function request(path, { method = "GET", body, form, auth = "optional" } =
   return data;
 }
 
-/* ------------------------------------------------------------------ */
-/* Every endpoint of the Express backend, in one place                 */
-/* ------------------------------------------------------------------ */
 export const api = {
-  // /api/auth
   login: (identifier, password) =>
     request("/api/auth/login", { method: "POST", body: { identifier, password }, auth: "none" }),
   register: (username, email, password) =>
@@ -102,7 +84,6 @@ export const api = {
       auth: "none",
     }),
 
-  // /api/users
   profile: () => request("/api/users/profile", { auth: "required" }),
   updateProfile: (username) =>
     request("/api/users/profile", { method: "PUT", body: { username }, auth: "required" }),
@@ -113,7 +94,6 @@ export const api = {
       auth: "required",
     }),
 
-  // /api/posts
   posts: () => request("/api/posts"),
   post: (id) => request(`/api/posts/${id}`, { auth: "none" }),
   myPosts: () => request("/api/posts/my-posts", { auth: "required" }),
@@ -124,22 +104,17 @@ export const api = {
   unlikePost: (id) => request(`/api/posts/${id}/like`, { method: "DELETE", auth: "required" }),
   viewPost: (id) => request(`/api/posts/${id}/view`, { method: "POST", auth: "none" }),
 
-  // /api/comments
   comments: (postId) => request(`/api/comments/${postId}`, { auth: "none" }),
   addComment: (postId, text) =>
     request(`/api/comments/${postId}`, { method: "POST", body: { text }, auth: "required" }),
   deleteComment: (commentId) =>
     request(`/api/comments/${commentId}`, { method: "DELETE", auth: "required" }),
 
-  // /api/saved-posts
   savedPosts: () => request("/api/saved-posts", { auth: "required" }),
   savePost: (postId) => request(`/api/saved-posts/${postId}`, { method: "POST", auth: "required" }),
   unsavePost: (postId) => request(`/api/saved-posts/${postId}`, { method: "DELETE", auth: "required" }),
 };
 
-/* ------------------------------------------------------------------ */
-/* Admin API (the server checks the admin role on every one of these)  */
-/* ------------------------------------------------------------------ */
 const query = (params = {}) => {
   const clean = Object.entries(params).filter(([, v]) => v !== undefined && v !== "" && v !== null);
   return clean.length ? `?${new URLSearchParams(clean).toString()}` : "";

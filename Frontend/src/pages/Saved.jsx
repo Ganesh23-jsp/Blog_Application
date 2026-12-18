@@ -7,7 +7,6 @@ import { useSaved } from "../context/SavedContext";
 export default function Saved() {
   const { savedPosts, loading } = useSaved();
   const [newestFirst, setNewestFirst] = useState(true);
-  // The API already returns the most recently saved first.
   const list = useMemo(() => (newestFirst ? savedPosts : [...savedPosts].reverse()), [savedPosts, newestFirst]);
 
   return (
