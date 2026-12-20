@@ -4,7 +4,7 @@ import { describePost } from "../lib/posts";
 import Avatar from "./Avatar";
 import CategoryChip from "./CategoryChip";
 import PostActions, { SaveButton } from "./PostActions";
-import Scene from "./Scene";
+//import Scene from "./Scene";
 
 export default function PostCard({ post, variant = "row", authorName, extraActions }) {
   const open = useOpenPost();
@@ -32,8 +32,11 @@ export default function PostCard({ post, variant = "row", authorName, extraActio
     return (
       <article className="tile glass" tabIndex={0} onClick={onClick} onDoubleClick={onDoubleClick} onKeyDown={onKeyDown} aria-label={data.title}>
         <div className="tile__media">
-          {data.imageUrl ? <img src={data.imageUrl} alt="" loading="lazy" draggable="false" /> : <Scene kind="auto" seed={data.category} />}
-        </div>
+        {data.imageUrl && (
+          <div className="tile__media">
+            <img src={data.imageUrl} alt="" loading="lazy" draggable="false" />
+          </div>
+        )}          </div>
         <div className="tile__body">
           <p className="meta">
             <CategoryChip category={data.category} />
