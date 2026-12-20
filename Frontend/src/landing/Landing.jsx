@@ -5,7 +5,7 @@ import Avatar from "../components/Avatar";
 import CategoryChip from "../components/CategoryChip";
 import Overlay from "../components/Overlay";
 import ReaderView from "../components/ReaderView";
-import Scene from "../components/Scene";
+import Scene from "../components/Photo";
 import { useAuth } from "../context/AuthContext";
 import DemoConversation from "./DemoConversation";
 import LandingFooter from "./LandingFooter";
@@ -128,7 +128,7 @@ export default function Landing() {
                 <p className="lcard__text">{post.excerpt}</p>
                 <div className="lcard__foot">
                   <span className="byline">
-                    <Avatar name={post.authorName} size={30} />
+                    <Avatar name={post.authorName} src={post.avatar} size={30} />
                     <strong>{post.authorName}</strong>
                   </span>
                   <button type="button" className="read-more" onClick={() => setOpen(post)}>
