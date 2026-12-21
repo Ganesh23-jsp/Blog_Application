@@ -1,5 +1,8 @@
+// All communication between the frontend and the backend is in this file.
 import { apiUrl } from "../config/api";
 
+// The login token is kept in sessionStorage (cleared when the tab closes).
+// "auth-change" tells the app to refresh the signed-in state.
 const TOKEN_KEY = "token";
 
 export const getToken = () => sessionStorage.getItem(TOKEN_KEY);
@@ -14,6 +17,7 @@ export function clearToken() {
   window.dispatchEvent(new Event("auth-change"));
 }
 
+// Reads the user ID from the token. This does not verify it; the server does.
 export function getUserIdFromToken(token) {
   if (!token) return "";
   try {
@@ -24,6 +28,7 @@ export function getUserIdFromToken(token) {
   }
 }
 
+// Error that also carries the HTTP status code.
 export class ApiError extends Error {
   constructor(message, status = 0) {
     super(message);
@@ -32,6 +37,8 @@ export class ApiError extends Error {
   }
 }
 
+// Shared helper for every API call.
+// auth: "required" = must be signed in, "optional" = send token if present, "none" = no token.
 async function request(path, { method = "GET", body, form, auth = "optional" } = {}) {
   const token = getToken();
 
@@ -56,6 +63,7 @@ async function request(path, { method = "GET", body, form, auth = "optional" } =
 
   const data = await response.json().catch(() => ({}));
 
+  // Token expired or invalid: sign out, and retry public requests without it.
   if (response.status === 401 && token && auth !== "none") {
     clearToken();
     if (auth === "optional") return request(path, { method, body, form, auth: "none" });
@@ -68,9 +76,13 @@ async function request(path, { method = "GET", body, form, auth = "optional" } =
   return data;
 }
 
+// Requests used by normal users.
 export const api = {
   login: (identifier, password) =>
     request("/api/auth/login", { method: "POST", body: { identifier, password }, auth: "none" }),
+  // Sends Google's ID token; the server replies like a normal login.
+  googleLogin: (credential) =>
+    request("/api/auth/google", { method: "POST", body: { credential }, auth: "none" }),
   register: (username, email, password) =>
     request("/api/auth/register", { method: "POST", body: { username, email, password }, auth: "none" }),
   forgotPassword: (email) =>
@@ -84,6 +96,8 @@ export const api = {
       auth: "none",
     }),
 
+
+  // Profile and password
   profile: () => request("/api/users/profile", { auth: "required" }),
   updateProfile: (username) =>
     request("/api/users/profile", { method: "PUT", body: { username }, auth: "required" }),
@@ -94,6 +108,7 @@ export const api = {
       auth: "required",
     }),
 
+  // Posts, likes and views
   posts: () => request("/api/posts"),
   post: (id) => request(`/api/posts/${id}`, { auth: "none" }),
   myPosts: () => request("/api/posts/my-posts", { auth: "required" }),
@@ -104,22 +119,26 @@ export const api = {
   unlikePost: (id) => request(`/api/posts/${id}/like`, { method: "DELETE", auth: "required" }),
   viewPost: (id) => request(`/api/posts/${id}/view`, { method: "POST", auth: "none" }),
 
+  // Comments
   comments: (postId) => request(`/api/comments/${postId}`, { auth: "none" }),
   addComment: (postId, text) =>
     request(`/api/comments/${postId}`, { method: "POST", body: { text }, auth: "required" }),
   deleteComment: (commentId) =>
     request(`/api/comments/${commentId}`, { method: "DELETE", auth: "required" }),
 
+  // Saved posts
   savedPosts: () => request("/api/saved-posts", { auth: "required" }),
   savePost: (postId) => request(`/api/saved-posts/${postId}`, { method: "POST", auth: "required" }),
   unsavePost: (postId) => request(`/api/saved-posts/${postId}`, { method: "DELETE", auth: "required" }),
 };
 
+// Turns an object into "?a=1&b=2", skipping empty values.
 const query = (params = {}) => {
   const clean = Object.entries(params).filter(([, v]) => v !== undefined && v !== "" && v !== null);
   return clean.length ? `?${new URLSearchParams(clean).toString()}` : "";
 };
 
+// Requests used by the admin panel.
 export const adminApi = {
   overview: () => request("/api/admin/overview", { auth: "required" }),
   analytics: (days, sortBy) => request(`/api/admin/analytics${query({ days, sortBy })}`, { auth: "required" }),
