@@ -8,11 +8,14 @@ import { api } from "../lib/api";
 export default function Settings() {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
+
+  // Store password fields, feedback messages, and submission status
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [status, setStatus] = useState({ type: "", text: "" });
   const [saving, setSaving] = useState(false);
 
+  // Validate and submit the password change request
   const submit = async (event) => {
     event.preventDefault();
     if (next.length < 8) return setStatus({ type: "error", text: "Use at least 8 characters for the new password." });
@@ -20,6 +23,7 @@ export default function Settings() {
     setStatus({ type: "", text: "" });
     try {
       await api.changePassword(current, next, next);
+      // Clear the password fields after a successful update
       setCurrent("");
       setNext("");
       setStatus({ type: "success", text: "Password updated." });
@@ -30,6 +34,7 @@ export default function Settings() {
     }
   };
 
+  // Clear the authentication session and redirect to login
   const logout = () => {
     signOut();
     navigate("/login");
@@ -49,6 +54,8 @@ export default function Settings() {
           <label htmlFor="new-password">New password</label>
           <input id="new-password" type="password" autoComplete="new-password" className="input" value={next} onChange={(e) => setNext(e.target.value)} placeholder="Use at least 8 characters" />
         </div>
+
+        {/* Display password validation or API response messages */}
         {status.text && (
           <p className={`notice notice--${status.type}`} role={status.type === "error" ? "alert" : "status"}>
             {status.text}

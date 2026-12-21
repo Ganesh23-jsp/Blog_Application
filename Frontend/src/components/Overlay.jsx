@@ -5,6 +5,7 @@ const stack = [];
 
 export default function Overlay({ onClose, dark = false, children }) {
   useEffect(() => {
+    // Only the topmost overlay responds to Escape when overlays are nested
     const token = {};
     stack.push(token);
     const previous = document.body.style.overflow;
@@ -22,6 +23,7 @@ export default function Overlay({ onClose, dark = false, children }) {
     };
   }, [onClose]);
 
+  // Portal overlays to the document body so they sit above page content
   return createPortal(
     <div className={`overlay${dark ? " overlay--dark" : ""}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       {children}

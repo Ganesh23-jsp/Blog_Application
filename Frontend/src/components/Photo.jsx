@@ -13,6 +13,7 @@ export default function Photo({ kind = "lake", seed = "" }) {
   const [failed, setFailed] = useState(false);
   const src = PHOTOS[kind];
 
+  // Fall back to an illustrated scene if the requested photo is unavailable
   if (!src || failed) return <Scene kind={kind} seed={seed} />;
 
   return (

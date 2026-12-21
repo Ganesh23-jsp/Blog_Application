@@ -2,8 +2,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { api } from "../lib/api";
 import { useAuth } from "./AuthContext";
 
+// Create a shared context for application feed data
 const FeedContext = createContext(null);
 
+// Manage post data, loading states, and feed interactions
 export function FeedProvider({ children }) {
   const { token } = useAuth();
   const [posts, setPosts] = useState([]);
@@ -11,6 +13,7 @@ export function FeedProvider({ children }) {
   const [error, setError] = useState("");
   const [nonce, setNonce] = useState(0);
 
+  // Fetch posts whenever authentication changes or a refresh is requested
   useEffect(() => {
     let cancelled = false;
     api
@@ -26,15 +29,20 @@ export function FeedProvider({ children }) {
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
+
+    // Prevent outdated requests from updating state after cleanup
     return () => {
       cancelled = true;
     };
   }, [token, nonce]);
 
+  // Trigger a fresh feed request without recreating the provider
   const reload = useCallback(() => setNonce((n) => n + 1), []);
 
+  // Update the matching post with the server's latest like information
   const like = useCallback(async (postId) => {
     const data = await api.likePost(postId);
+
     setPosts((current) =>
       current.map((post) =>
         post._id === postId
@@ -44,8 +52,10 @@ export function FeedProvider({ children }) {
     );
   }, []);
 
+  // Update the matching post after removing the current users like
   const unlike = useCallback(async (postId) => {
     const data = await api.unlikePost(postId);
+
     setPosts((current) =>
       current.map((post) =>
         post._id === postId
@@ -55,8 +65,10 @@ export function FeedProvider({ children }) {
     );
   }, []);
 
+  // Create a lookup map for retrieving posts by their IDs
   const byId = useMemo(() => new Map(posts.map((post) => [post._id, post])), [posts]);
 
+  // Memoize the shared feed values to avoid unnecessary context updates
   const value = useMemo(
     () => ({ posts, byId, loading, error, reload, like, unlike }),
     [posts, byId, loading, error, reload, like, unlike]
@@ -64,6 +76,7 @@ export function FeedProvider({ children }) {
   return <FeedContext.Provider value={value}>{children}</FeedContext.Provider>;
 }
 
+// Provide a reusable hook for accessing shared feed data
 export function useFeed() {
   const ctx = useContext(FeedContext);
   if (!ctx) throw new Error("useFeed must be used inside <FeedProvider>");

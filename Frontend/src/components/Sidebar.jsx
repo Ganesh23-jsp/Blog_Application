@@ -32,6 +32,7 @@ function NavGroup({ label, items }) {
 
 export default function Sidebar() {
   const { user, isAuthed, isAdmin } = useAuth();
+  // Show the admin workspace link only to administrators
   const workspace = isAdmin ? [...WORKSPACE, { to: "/admin", label: "Admin", icon: ShieldCheck }] : WORKSPACE;
 
   return (

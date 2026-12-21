@@ -9,6 +9,7 @@ export default function PulseCard({ post, authorName, extraActions }) {
   const data = describePost(post);
   const name = authorName || data.authorName;
 
+  // Open the Pulse from the card while allowing its buttons and links to work
   const fromControl = (event) => Boolean(event.target.closest("button, a, input"));
   const onClick = (event) => {
     if (!fromControl(event) && window.matchMedia("(pointer: coarse)").matches) open(post._id);

@@ -17,8 +17,10 @@ export default function AdminPosts() {
 
   const { data, loading, error, reload } = useApi(() => adminApi.posts({ page, type, search: term }), [page, type, term]);
 
+  // Delete the selected post and refresh the current results
   const remove = async () => {
     setBusy(true);
+
     try {
       await adminApi.deletePost(deleting._id);
       toast("Post deleted.");
@@ -37,6 +39,7 @@ export default function AdminPosts() {
       <h1 className="admin__title">Articles &amp; Pulses</h1>
       <p className="admin__sub">Every post on Blogo. Deleting a post also removes its comments and bookmarks.</p>
 
+      {/* Allow administrators to search and filter posts */}
       <form
         className="admin__filters"
         onSubmit={(e) => {
@@ -51,11 +54,13 @@ export default function AdminPosts() {
           <option value="article">Articles</option>
           <option value="pulse">Pulses</option>
         </select>
+
         <button type="submit" className="btn btn--blue btn--sm">
           Search
         </button>
       </form>
 
+      {/* Display errors returned while fetching posts */}
       {error && <p className="notice notice--error">{error}</p>}
 
       <div className="table-wrap" aria-busy={loading}>
@@ -74,6 +79,7 @@ export default function AdminPosts() {
             </tr>
           </thead>
           <tbody>
+            {/* Display posts with their authors and engagement statistics */}
             {data?.posts.map((post) => (
               <tr key={post._id}>
                 <td>
@@ -96,6 +102,8 @@ export default function AdminPosts() {
                 </td>
               </tr>
             ))}
+
+            {/* Display an empty state when no posts match the selected filters */}
             {data && data.posts.length === 0 && (
               <tr>
                 <td colSpan={9} className="table__empty">
@@ -108,6 +116,7 @@ export default function AdminPosts() {
       </div>
       {data && <Pagination page={data.page} pages={data.pages} onChange={setPage} />}
 
+      {/* Confirm the deletion before permanently removing the selected post */}
       {deleting && (
         <ConfirmDialog title="Delete this post?" text="The post, its comments and its bookmarks will be removed for good." confirmLabel="Delete" busy={busy} onConfirm={remove} onCancel={() => setDeleting(null)} />
       )}

@@ -5,6 +5,7 @@ export default function AdminRoute() {
   const { isAuthed, isAdmin, profileReady } = useAuth();
   const location = useLocation();
 
+  // Require sign-in and a loaded admin profile before rendering admin pages
   if (!isAuthed) return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
   if (!profileReady) return <div className="admin-loading">Checking access…</div>;
   if (!isAdmin) return <Navigate to="/home" replace />;

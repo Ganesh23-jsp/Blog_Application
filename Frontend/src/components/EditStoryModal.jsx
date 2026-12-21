@@ -6,6 +6,7 @@ import { CATEGORIES, PULSE_MAX, charCount, clampChars, describePost } from "../l
 import Overlay from "./Overlay";
 
 export default function EditStoryModal({ post, onClose, onSaved }) {
+  // Reuse the shared post description to initialize either story or Pulse fields
   const info = useMemo(() => describePost(post), [post]);
   const isPulse = info.isPulse;
 
@@ -17,6 +18,7 @@ export default function EditStoryModal({ post, onClose, onSaved }) {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  // Validate and send the edited content and any replacement image
   const submit = async (event) => {
     event.preventDefault();
     if (isPulse ? !story.trim() : !title.trim()) {
@@ -42,6 +44,7 @@ export default function EditStoryModal({ post, onClose, onSaved }) {
   const shownImage = preview || post.imageUrl;
 
   return (
+    // Present editable fields in an overlay without leaving the current page
     <Overlay onClose={onClose}>
       <form className="modal modal--edit glass glass--strong" onSubmit={submit} role="dialog" aria-modal="true" aria-label="Edit">
         <header className="modal__head">

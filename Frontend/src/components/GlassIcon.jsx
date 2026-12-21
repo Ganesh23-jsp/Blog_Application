@@ -7,6 +7,7 @@ const TINTS = {
 };
 
 export default function GlassIcon({ icon: Icon, tint = "blue", size = 32 }) {
+  // Apply the selected tint and size to the shared icon treatment
   const [light, dark] = TINTS[tint];
   return (
     <span

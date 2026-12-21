@@ -24,6 +24,7 @@ export default function CommentsModal({ post, onClose }) {
 
   const info = describePost(post);
 
+  // Fetch this post's comments when the modal opens or the post changes
   useEffect(() => {
     let cancelled = false;
     api
@@ -36,6 +37,7 @@ export default function CommentsModal({ post, onClose }) {
     };
   }, [post._id]);
 
+  // Add a comment or send signed-out users to the login page
   const send = async (event) => {
     event.preventDefault();
     const value = text.trim();
@@ -58,6 +60,7 @@ export default function CommentsModal({ post, onClose }) {
     }
   };
 
+  // Remove the selected comment from the server and the displayed list
   const remove = async (commentId) => {
     try {
       await api.deleteComment(commentId);
@@ -77,6 +80,7 @@ export default function CommentsModal({ post, onClose }) {
           </button>
         </header>
 
+        {/* Show the post caption, request state, and current comments */}
         <div className="ig__list" ref={listRef}>
           <div className="ig__row ig__row--caption">
             <Avatar name={info.authorName} src={info.authorImage} size={34} />
@@ -115,6 +119,7 @@ export default function CommentsModal({ post, onClose }) {
           ))}
         </div>
 
+        {/* Let signed-in users submit a comment */}
         <form className="ig__form" onSubmit={send}>
           <Avatar name={user?.username || "?"} size={32} />
           <input

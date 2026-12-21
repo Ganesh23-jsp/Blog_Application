@@ -2,6 +2,7 @@ import PostCard from "./PostCard";
 import PulseCard from "./PulseCard";
 
 export function renderPost(post, props = {}) {
+  // Choose the card component based on the post's type
   return post.type === "pulse" ? (
     <PulseCard key={post._id} post={post} {...props} />
   ) : (

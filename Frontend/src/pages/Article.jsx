@@ -24,6 +24,7 @@ function ArticleBody({ post }) {
             <span>{date}</span>
             <span>{minutes} min read</span>
           </p>
+
           <button type="button" className={`icon-btn${saved ? " is-on" : ""}`} onClick={toggleSave} aria-pressed={saved} aria-label={saved ? "Remove from saved" : "Save story"}>
             <Bookmark size={16} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
           </button>
@@ -31,6 +32,7 @@ function ArticleBody({ post }) {
 
         <h1 className="article__title">{title}</h1>
 
+        {/* Render article paragraphs with special styling for the introduction */}
         <div className="article__text">
           {paragraphs.map((text, index) => (
             <p key={index} className={index === 0 ? "article__lede" : undefined}>
@@ -39,6 +41,7 @@ function ArticleBody({ post }) {
           ))}
         </div>
 
+        {/* Open the article image in a lightbox when clicked */}
         {post.imageUrl && (
           <figure className="article__figure">
             <button type="button" onClick={() => setZoomed(true)} aria-label="View picture larger">
@@ -47,20 +50,24 @@ function ArticleBody({ post }) {
           </figure>
         )}
 
+        {/* Article interaction actions */}
         <div className="actions">
           <button type="button" className={`pill${liked ? " is-on" : ""}`} onClick={like} aria-pressed={liked} aria-label={liked ? `Liked, ${likes} likes` : `Like, ${likes} likes`}>
             <Heart size={15} fill={liked ? "currentColor" : "none"} aria-hidden="true" />
             <span>{likes}</span>
           </button>
+
           <button type="button" className="pill pill--icon" onClick={() => setCommentsOpen(true)} aria-label="Open comments">
             <MessageCircle size={15} aria-hidden="true" />
           </button>
+
           <button type="button" className="pill pill--icon" onClick={copyLink} aria-label="Copy link to story">
             {copied ? <Check size={15} aria-hidden="true" /> : <ClipboardList size={15} aria-hidden="true" />}
           </button>
         </div>
       </article>
 
+      {/* Render comment and image overlays when requested */}
       {commentsOpen && <CommentsModal post={post} onClose={() => setCommentsOpen(false)} />}
       {zoomed && <ImageLightbox src={post.imageUrl} onClose={() => setZoomed(false)} />}
     </>
@@ -75,6 +82,7 @@ export default function Article() {
   const [fetched, setFetched] = useState(null);
   const [error, setError] = useState("");
 
+  // Fetch the article when it is not already available in the feed
   useEffect(() => {
     if (feedLoading || feedPost) return undefined;
     let cancelled = false;
@@ -86,11 +94,14 @@ export default function Article() {
       .catch((err) => {
         if (!cancelled) setError(err.message);
       });
+
+    // Prevent state updates if the component unmounts before the request completes
     return () => {
       cancelled = true;
     };
   }, [id, feedLoading, feedPost]);
 
+  // Prefer the feed post and use the fetched post as a fallback
   const post = feedPost || (fetched?._id === id ? fetched : null);
 
   return (
@@ -101,6 +112,7 @@ export default function Article() {
         </button>
       </div>
 
+      {/* Display the article, an error message or a loading placeholder */}
       {post ? (
         <ArticleBody key={post._id} post={post} />
       ) : error ? (

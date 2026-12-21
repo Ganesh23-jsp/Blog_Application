@@ -12,6 +12,7 @@ const TONES = [
 const hash = (text) => Array.from(text).reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) >>> 0, 7);
 
 export default function Avatar({ name = "?", src = "", size = 32 }) {
+  // Use a stable color for each name and show initials when no image is available
   const [bg, fg] = TONES[hash(name) % TONES.length];
   const style = { width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.38)) };
 

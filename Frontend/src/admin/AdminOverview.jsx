@@ -4,8 +4,10 @@ import { useApi } from "../hooks/useApi";
 import { adminApi } from "../lib/api";
 import { BarList, LineChart } from "./Charts";
 
+// Format numbers using commas for better readability
 const fmt = (n) => (n ?? 0).toLocaleString("en-US");
 
+// Display a dashboard metric with its icon, value, and optional description
 function Kpi({ icon: Icon, label, value, note, tone }) {
   return (
     <div className="kpi">
@@ -21,6 +23,7 @@ function Kpi({ icon: Icon, label, value, note, tone }) {
   );
 }
 
+// Available metrics for ranking articles in the dashboard
 const SORTS = [
   { value: "views", label: "Views" },
   { value: "likesCount", label: "Likes" },
@@ -31,9 +34,14 @@ const SORTS = [
 export default function AdminOverview() {
   const [days, setDays] = useState(30);
   const [sortBy, setSortBy] = useState("views");
+
+  // Fetch overall dashboard statistics
   const overview = useApi(() => adminApi.overview(), []);
+
+  // Fetch analytics whenever the date range or ranking metric changes
   const analytics = useApi(() => adminApi.analytics(days, sortBy), [days, sortBy]);
 
+  // Extract summary statistics and analytics data for display
   const totals = overview.data?.totals;
   const week = overview.data?.last7Days;
   const a = analytics.data;
@@ -44,8 +52,10 @@ export default function AdminOverview() {
       <h1 className="admin__title">Overview</h1>
       <p className="admin__sub">How Blogo is doing: readers, writing and engagement.</p>
 
+      {/* Display errors returned while fetching dashboard statistics */}
       {overview.error && <p className="notice notice--error">{overview.error}</p>}
 
+      {/* Display key platform statistics and engagement metrics */}
       <div className="kpis">
         <Kpi icon={Users} tone="blue" label="Readers" value={fmt(totals?.users)} note={week && `+${week.users} this week`} />
         <Kpi icon={FileText} tone="purple" label="Articles" value={fmt(totals?.articles)} note={week && `+${week.posts} new posts this week`} />
@@ -57,6 +67,7 @@ export default function AdminOverview() {
         <Kpi icon={TrendingUp} tone="green" label="Engagement rate" value={totals ? `${(totals.engagementRate * 100).toFixed(1)}%` : "—"} note="(likes + comments + saves) / views" />
       </div>
 
+      {/* Allow administrators to select the analytics date range */}
       <div className="admin__toolbar">
         <h2>Activity</h2>
         <div className="seg" role="group" aria-label="Date range">
@@ -68,6 +79,7 @@ export default function AdminOverview() {
         </div>
       </div>
 
+      {/* Display errors returned while fetching analytics data */}
       {analytics.error && <p className="notice notice--error">{analytics.error}</p>}
 
       <div className="admin__grid">
@@ -86,6 +98,7 @@ export default function AdminOverview() {
             <div className="panel__loading">Loading…</div>
           )}
         </section>
+
         <section className="panel">
           <h3>Community</h3>
           <p className="panel__sub">New readers and comments per day</p>
@@ -104,6 +117,7 @@ export default function AdminOverview() {
       </div>
 
       <section className="panel panel--wide">
+        {/* Provide article ranking controls and display the selected metric */}
         <div className="admin__toolbar admin__toolbar--tight">
           <div>
             <h3>Top articles</h3>
@@ -117,6 +131,8 @@ export default function AdminOverview() {
             ))}
           </div>
         </div>
+
+        {/* Display article performance metrics in a sortable ranking table */}
         <div className="table-wrap">
           <table className="table">
             <thead>
@@ -145,6 +161,8 @@ export default function AdminOverview() {
                   <td className="num">{(post.engagementRate * 100).toFixed(1)}%</td>
                 </tr>
               ))}
+
+              {/* Display an empty state when no articles match the selected ranking */}
               {a && a.topArticles.length === 0 && (
                 <tr>
                   <td colSpan={7} className="table__empty">
@@ -158,11 +176,14 @@ export default function AdminOverview() {
       </section>
 
       <div className="admin__grid">
+        {/* Compare publishing activity across different categories */}
         <section className="panel">
           <h3>Categories</h3>
           <p className="panel__sub">Posts per category</p>
           <BarList items={(a?.categories || []).map((c) => ({ label: c.name, value: c.count, note: `${c.count} posts · ${c.likes} likes` }))} />
         </section>
+
+        {/* Highlight authors based on their received likes */}
         <section className="panel">
           <h3>Top authors</h3>
           <p className="panel__sub">By likes received</p>

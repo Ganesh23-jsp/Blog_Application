@@ -9,7 +9,11 @@ import { sortByDate } from "../lib/posts";
 
 export default function Pulse() {
   const { posts, loading, error } = useFeed();
+
+  // Manage the sorting order of Pulse posts
   const [newestFirst, setNewestFirst] = useState(true);
+
+  // Filter Pulse posts and sort them by date
   const pulses = useMemo(
     () => sortByDate(posts.filter((post) => post.type === "pulse"), newestFirst),
     [posts, newestFirst]
@@ -25,21 +29,29 @@ export default function Pulse() {
         newestFirst={newestFirst}
         onToggleSort={() => setNewestFirst((v) => !v)}
       >
+        {/* Navigate to the new story page with Pulse type selected. */}
         <Link to="/newstory?type=pulse" className="btn btn--primary pulse-cta">
           <Zap size={15} aria-hidden="true" /> New Pulse
         </Link>
       </PageHeader>
 
+      {/* Display the Pulse section heading and total post count */}
       <div className="section-head">
         <h2>Latest pulses</h2>
         <span>{pulses.length === 1 ? "1 pulse" : `${pulses.length} pulses`}</span>
       </div>
+
+      {/* Render Pulse posts with loading, error, and empty states */}
       <StoryFeed
         posts={pulses}
         loading={loading}
         error={error}
         layout="grid"
-        empty={{ title: "No pulses yet.", text: "Capture a small moment in under 60 characters.", to: "/newstory?type=pulse", action: "Share a Pulse" }}
+        empty={{
+          title: "No pulses yet.", text: "Capture a small moment in under 60 characters.",
+          to: "/newstory?type=pulse",
+          action: "Share a Pulse",
+        }}
       />
     </AppShell>
   );

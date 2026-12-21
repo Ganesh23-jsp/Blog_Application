@@ -124,6 +124,7 @@ const SCENES = {
 
 export default function Scene({ kind = "lake", seed = "" }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  // Choose a scene directly or infer one from the supplied category
   const name = kind === "auto" ? CATEGORY_SCENE[seed] || "lake" : kind;
 
   return (

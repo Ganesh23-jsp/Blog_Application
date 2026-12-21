@@ -1,4 +1,4 @@
-
+// Sample Posts data for Landing Page
 export const SAMPLE_POSTS = [
   {
     id: "sample-1",

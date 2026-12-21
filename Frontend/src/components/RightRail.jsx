@@ -5,6 +5,7 @@ import { describePost } from "../lib/posts";
 
 export default function RightRail() {
   const { posts } = useFeed();
+  // Feature the two most-liked stories, excluding short Pulse posts
   const shelf = posts
     .filter((post) => post.type !== "pulse")
     .sort((a, b) => (b.likesCount || 0) - (a.likesCount || 0))

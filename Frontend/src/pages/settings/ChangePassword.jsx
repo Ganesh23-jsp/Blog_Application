@@ -5,20 +5,28 @@ import { api } from "../../lib/api";
 
 export default function ChangePassword() {
   const navigate = useNavigate();
+
+  //Store the password fields, validation errors, and submission status
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  //Validate and submit the changed password
   const submit = async (event) => {
     event.preventDefault();
+
+    //Validate the new password before checking it
     if (next.length < 8) return setError("Use at least 8 characters for the new password.");
     if (next !== confirm) return setError("The new passwords don't match.");
     setSaving(true);
     setError("");
+
     try {
       await api.changePassword(current, next, confirm);
+      
+      //Return to Setting Overview after changing the password
       navigate("/settings", { state: { saved: true } });
     } catch (err) {
       setError(err.message);
@@ -49,6 +57,8 @@ export default function ChangePassword() {
             <label htmlFor="cp-confirm">Confirm new password</label>
             <input id="cp-confirm" type="password" className="acct__input" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Re-enter new password" />
           </div>
+
+          {/* Display password validation or API errors */}
           {error && (
             <p className="acct__error" role="alert">
               {error}

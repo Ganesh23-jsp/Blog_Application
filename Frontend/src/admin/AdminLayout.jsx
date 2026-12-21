@@ -7,6 +7,7 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
 
+  // Clear the admin authentication session and redirect to the login page
   const logout = () => {
     signOut();
     navigate("/admin/login");
@@ -22,6 +23,8 @@ export default function AdminLayout() {
       <div className="admin__body">
         <aside className="admin__side">
           <p className="admin__label">Dashboard</p>
+
+          {/* Provide navigation links to the admin dashboard sections */}
           <nav aria-label="Admin">
             <NavLink to="/admin" end className="admin__link">
               <BarChart3 size={16} aria-hidden="true" /> Overview
@@ -36,6 +39,8 @@ export default function AdminLayout() {
               <MessageSquare size={16} aria-hidden="true" /> Comments
             </NavLink>
           </nav>
+
+          {/* Provide navigation and account actions for administrators */}
           <div className="admin__side-foot">
             <Link to="/home" className="admin__link">
               <ArrowLeft size={16} aria-hidden="true" /> View site
@@ -46,6 +51,8 @@ export default function AdminLayout() {
           </div>
         </aside>
         <main className="admin__main">
+          
+          {/* Render the selected admin page inside the shared layout */}
           <Outlet />
         </main>
       </div>
