@@ -8,6 +8,8 @@ import { describePost, timeAgo } from "../lib/posts";
 import Avatar from "./Avatar";
 import Overlay from "./Overlay";
 
+/* Instagram-style comments: a fixed-size card, a scrolling list, and a
+   "Post" bar pinned to the bottom. */
 export default function CommentsModal({ post, onClose }) {
   const { user, userId, isAuthed } = useAuth();
   const toast = useToast();
@@ -82,6 +84,7 @@ export default function CommentsModal({ post, onClose }) {
 
         {/* Show the post caption, request state, and current comments */}
         <div className="ig__list" ref={listRef}>
+          {/* the post itself, like the caption on Instagram */}
           <div className="ig__row ig__row--caption">
             <Avatar name={info.authorName} src={info.authorImage} size={34} />
             <div className="ig__body">

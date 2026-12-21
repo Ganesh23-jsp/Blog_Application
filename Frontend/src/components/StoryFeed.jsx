@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { renderPost } from "./renderPost";
 
+/* Loading skeletons, errors, empty states, then the cards.
+   layout "list" = one column, "grid" = responsive card grid. */
 export default function StoryFeed({ posts, loading, error, empty, layout = "list", renderCard, hint = true }) {
   // Render placeholders while loading so the feed keeps its layout
   if (loading) {

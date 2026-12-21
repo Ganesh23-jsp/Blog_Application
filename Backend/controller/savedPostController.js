@@ -1,6 +1,6 @@
 import SavedPost from "../models/SavedPost.js";
 import Post from "../models/Post.js";
-
+// Controller for handling saved post-related operations
 export const savePost = async (req, res, next) => {
     try {
         const post = await Post.findById(req.params.postId);
@@ -39,7 +39,7 @@ export const savePost = async (req, res, next) => {
         next(error);
     }
 };
-
+// Controller for unsaving a post
 export const unsavePost = async (req, res, next) => {
     try {
         const savedPost = await SavedPost.findOne({
@@ -65,7 +65,7 @@ export const unsavePost = async (req, res, next) => {
         next(error);
     }
 };
-
+// Controller for retrieving saved posts for the current user
 export const getSavedPosts = async (req, res, next) => {
     try {
         const savedPosts = await SavedPost.find({

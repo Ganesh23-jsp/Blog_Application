@@ -4,6 +4,7 @@ import Avatar from "./Avatar";
 import CategoryChip from "./CategoryChip";
 import PostActions, { SaveButton } from "./PostActions";
 
+/* A Pulse: a quick memory (under 60 characters) shown as a small quote card. */
 export default function PulseCard({ post, authorName, extraActions }) {
   const open = useOpenPost();
   const data = describePost(post);

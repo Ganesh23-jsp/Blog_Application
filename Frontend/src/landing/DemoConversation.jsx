@@ -3,6 +3,7 @@ import { useState } from "react";
 import Avatar from "../components/Avatar";
 import { DEMO } from "./content";
 
+/* A try-it-yourself preview. Nothing is saved: it resets when the page reloads. */
 export default function DemoConversation() {
   // Store like, bookmark, comment, and input states for the demo conversation
   const [liked, setLiked] = useState(false);

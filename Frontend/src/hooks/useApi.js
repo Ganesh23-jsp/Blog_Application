@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 
+<<<<<<< HEAD
 // Fetch API data and manage loading, error, and reload states
+=======
+/* Loads data for a screen. Re-loads when `deps` change or reload() is called. */
+>>>>>>> origin/main
 export function useApi(load, deps = []) {
   const [state, setState] = useState({ key: "", data: null, error: "" });
   const [nonce, setNonce] = useState(0);

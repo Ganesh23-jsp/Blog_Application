@@ -1,5 +1,11 @@
 import { useId } from "react";
 
+/*
+ * Soft illustrated scenes used where the design shows photographs
+ * (landing page, and posts that have no picture).
+ * To use a real photo instead, render an <img src="/landing/photo.jpg"> where
+ * you see <Scene /> (put the file in the `public/landing` folder).
+ */
 const CATEGORY_SCENE = {
   "Life & culture": "lake",
   Creativity: "coffee",

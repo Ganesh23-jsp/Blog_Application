@@ -1,6 +1,6 @@
 
 import mongoose from "mongoose";
-
+// Define the PasswordReset schema
 const passwordResetSchema = new mongoose.Schema({
     user: {
         type: mongoose.Schema.Types.ObjectId,
@@ -30,7 +30,7 @@ const passwordResetSchema = new mongoose.Schema({
 }, {
     timestamps: true
 });
-
+// Create the PasswordReset model
 const PasswordReset = mongoose.model("PasswordReset", passwordResetSchema);
 
 export default PasswordReset;

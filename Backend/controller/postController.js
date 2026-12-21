@@ -3,7 +3,7 @@ import cloudinary from "../config/cloudinary.js";
 import { Readable } from "stream";
 import { CATEGORIES, DEFAULT_CATEGORY, PULSE_MAX, charCount } from "../config/postRules.js";
 import { deletePostsAndRelated } from "../utils/cascade.js";
-
+// Controller for handling post-related operations
 const fail = (res, status, message) =>
     res.status(status).json({ success: false, message });
 
@@ -56,7 +56,7 @@ export const createPost = async (req, res, next) => {
         next(error);
     }
 };
-
+// Controller for retrieving posts with optional filters
 export const getPosts = async (req, res, next) => {
     try {
         const filter = {};
@@ -87,7 +87,7 @@ export const getPosts = async (req, res, next) => {
         next(error);
     }
 };
-
+// Controller for retrieving a single post by ID
 export const getPostById = async (req, res, next) => {
     try {
         const post = await Post.findById(req.params.id).populate("author", "username profileImage");
@@ -104,7 +104,7 @@ export const getPostById = async (req, res, next) => {
         next(error);
     }
 };
-
+// Controller for updating a post
 export const updatePost = async (req, res, next) => {
     try {
         const existingPost = await Post.findById(req.params.id);
@@ -151,7 +151,7 @@ export const updatePost = async (req, res, next) => {
         next(error);
     }
 };
-
+// Controller for deleting a post
 export const deletePost = async (req, res, next) => {
     try {
         const existingPost = await Post.findById(req.params.id);
@@ -174,7 +174,7 @@ export const deletePost = async (req, res, next) => {
         next(error);
     }
 };
-
+// Controller for retrieving posts authored by the current user
 export const getMyPosts = async (req, res, next) => {
     try {
         const posts = await Post.find({ author: req.userId })
@@ -209,7 +209,7 @@ export const viewPost = async (req, res, next) => {
         next(error);
     }
 };
-
+// Helper function to upload images to Cloudinary
 const uploadToCloudinary = (buffer) => {
     return new Promise((resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream(
@@ -226,7 +226,7 @@ const uploadToCloudinary = (buffer) => {
         Readable.from(buffer).pipe(stream);
     });
 };
-
+// Controller for liking a post
 export const likePost = async (req, res, next) => {
     try {
         let post = await Post.findOneAndUpdate(
@@ -257,7 +257,7 @@ export const likePost = async (req, res, next) => {
         next(error);
     }
 };
-
+// Controller for unliking a post
 export const unlikePost = async (req, res, next) => {
     try {
         let post = await Post.findOneAndUpdate(

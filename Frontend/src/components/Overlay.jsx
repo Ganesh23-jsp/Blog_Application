@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 
+// Only the top-most overlay reacts to Escape (e.g. comments opened over a story).
 const stack = [];
 
 export default function Overlay({ onClose, dark = false, children }) {

@@ -13,6 +13,7 @@ import { useToast } from "../context/ToastContext";
 import { api } from "../lib/api";
 import { sortByDate } from "../lib/posts";
 
+/* Your own articles (landing-page style cards) and pulses, with edit and delete. */
 export default function MyBlogs() {
   const { user } = useAuth();
   const { reload } = useFeed();

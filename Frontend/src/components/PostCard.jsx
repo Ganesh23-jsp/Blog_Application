@@ -4,8 +4,16 @@ import { describePost } from "../lib/posts";
 import Avatar from "./Avatar";
 import CategoryChip from "./CategoryChip";
 import PostActions, { SaveButton } from "./PostActions";
-//import Scene from "./Scene";
+import Scene from "./Scene";
 
+/*
+ * An article card.
+ *   variant "row":  picture on the left (30% of the card) - Home, Explore, Saved
+ *   variant "tile": picture on top, like the landing page cards - My Blogs
+ *
+ * single click  -> selects the card (glass highlight)
+ * double click / Enter / "Read More" / a tap on touch screens -> opens the reader
+ */
 export default function PostCard({ post, variant = "row", authorName, extraActions }) {
   const open = useOpenPost();
   const data = describePost(post);
@@ -34,11 +42,8 @@ export default function PostCard({ post, variant = "row", authorName, extraActio
     return (
       <article className="tile glass" tabIndex={0} onClick={onClick} onDoubleClick={onDoubleClick} onKeyDown={onKeyDown} aria-label={data.title}>
         <div className="tile__media">
-        {data.imageUrl && (
-          <div className="tile__media">
-            <img src={data.imageUrl} alt="" loading="lazy" draggable="false" />
-          </div>
-        )}          </div>
+          {data.imageUrl ? <img src={data.imageUrl} alt="" loading="lazy" draggable="false" /> : <Scene kind="auto" seed={data.category} />}
+        </div>
         <div className="tile__body">
           <p className="meta">
             <CategoryChip category={data.category} />

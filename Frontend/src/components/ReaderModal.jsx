@@ -8,6 +8,7 @@ import Overlay from "./Overlay";
 import PostActions, { SaveButton } from "./PostActions";
 import ReaderView from "./ReaderView";
 
+/* Route element for /article/:id — the reading card on top of the current page. */
 export default function ReaderModal() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -21,7 +22,11 @@ export default function ReaderModal() {
   // Return to the background page when opened as a modal, otherwise go Home
   const close = () => (location.state?.background ? navigate(-1) : navigate("/home"));
 
+<<<<<<< HEAD
   // Fetch the post directly if it is not present in the shared feed
+=======
+  // A shared link to a post that is not in the feed yet: load it directly.
+>>>>>>> origin/main
   useEffect(() => {
     if (feedLoading || feedPost) return undefined;
     let cancelled = false;
@@ -36,20 +41,20 @@ export default function ReaderModal() {
 
   const post = feedPost || (fetched?._id === id ? fetched : null);
 
+<<<<<<< HEAD
   // Count a view once per session for this post
+=======
+  // Count one view per post per browser session.
+>>>>>>> origin/main
   useEffect(() => {
     if (!post) return;
     const key = `viewed:${post._id}`;
-    const alreadyViewed = (() => {
-      try {
-        if (sessionStorage.getItem(key)) return true;
-        sessionStorage.setItem(key, "1");
-        return false;
-      } catch {
-        return false;
-      }
-    })();
-    if (alreadyViewed) return;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch {
+      /* storage blocked: still count it once per open */
+    }
     api.viewPost(post._id).catch(() => {});
   }, [post]);
 

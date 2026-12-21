@@ -2,7 +2,7 @@ import { useState } from "react";
 
 // Round the charts upper bound to a readable tick interval
 const niceMax = (value) => {
-  if (value <= 40) return Math.max(4, Math.ceil(value / 4) * 4);
+  if (value <= 40) return Math.max(4, Math.ceil(value / 4) * 4); // whole-number ticks
   const pow = 10 ** Math.floor(Math.log10(value));
   const step = [1, 2, 2.5, 5, 10].find((s) => s * pow >= value / 4) * pow;
   return Math.ceil(value / step) * step;
@@ -11,6 +11,7 @@ const niceMax = (value) => {
 // Format date-only values consistently in UTC
 const shortDate = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
+/* Multi-line chart. data: [{ date, ...values }]   series: [{ key, label, color }] */
 export function LineChart({ data, series, height = 230 }) {
   const [hover, setHover] = useState(null);
   // Define the SVG dimensions and plotting area
@@ -100,6 +101,7 @@ export function LineChart({ data, series, height = 230 }) {
   );
 }
 
+/* Horizontal bars. items: [{ label, value, note }] */
 export function BarList({ items, color = "var(--blue)" }) {
   // Normalize every bar against the largest value in the list
   const max = Math.max(1, ...items.map((item) => item.value));

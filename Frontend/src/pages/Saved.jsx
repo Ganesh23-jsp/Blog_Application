@@ -9,8 +9,12 @@ export default function Saved() {
 
   // Store the sorting order of bookmarked posts
   const [newestFirst, setNewestFirst] = useState(true);
+<<<<<<< HEAD
 
   // Display saved posts in the selected order
+=======
+  // The API already returns the most recently saved first.
+>>>>>>> origin/main
   const list = useMemo(() => (newestFirst ? savedPosts : [...savedPosts].reverse()), [savedPosts, newestFirst]);
 
   return (

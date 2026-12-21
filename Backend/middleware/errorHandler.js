@@ -1,4 +1,5 @@
 const errorHandler = (err, req, res, next) => {
+    // Log the error for debugging purposes
     let statusCode = err.statusCode || 500;
 
     if (err.name === "ValidationError") {
