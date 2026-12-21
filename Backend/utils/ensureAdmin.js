@@ -2,10 +2,12 @@ import bcrypt from "bcryptjs";
 import User from "../models/User.js";
 
 
+// Runs at server start: makes sure exactly one admin exists, as set in .env.
 const ensureAdmin = async () => {
     const email = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
     const password = process.env.ADMIN_PASSWORD || "";
 
+    // Without proper admin settings, remove admin rights from everyone.
     if (!email || password.length < 12) {
         const demoted = await User.updateMany(
             { role: "admin" },
@@ -18,6 +20,7 @@ const ensureAdmin = async () => {
         return;
     }
 
+    // Find the admin by email; create the account or repair it.
     let admin = await User.findOne({ email });
 
     if (!admin) {
@@ -44,7 +47,7 @@ const ensureAdmin = async () => {
             admin.isBlocked = false;
             changed = true;
         }
-        if (!(await bcrypt.compare(password, admin.password))) {
+        if (!admin.password || !(await bcrypt.compare(password, admin.password))) {
             admin.password = await bcrypt.hash(password, 12);
             changed = true;
         }
@@ -57,6 +60,7 @@ const ensureAdmin = async () => {
         }
     }
 
+    // Any other admin account becomes a normal user.
     await User.updateMany(
         { role: "admin", _id: { $ne: admin._id } },
         { $set: { role: "user" }, $inc: { tokenVersion: 1 } }

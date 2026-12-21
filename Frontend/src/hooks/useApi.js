@@ -14,7 +14,6 @@ export function useApi(load, deps = []) {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
   const loading = state.key !== key;

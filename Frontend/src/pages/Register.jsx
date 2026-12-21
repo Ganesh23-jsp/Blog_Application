@@ -1,13 +1,15 @@
-import { BookOpen, Eye, Lock, Mail, UserRound } from "lucide-react";
+// Register page: create an account with a form, or continue with Google.
+import { BookOpen, Eye, EyeOff, Lock, Mail, UserRound } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import GoogleSignInButton from "../components/GoogleSignInButton";
 import GlassIcon from "../components/GlassIcon";
 import { api } from "../lib/api";
 
-/* The create-account screen, styled like the iPhone Settings app:
-   glass app icon, an inset grouped list with glass icon tiles, and a glass switch. */
+// Shows the sign-up form and creates the account.
 export default function Register() {
   const navigate = useNavigate();
+  // Form values and screen state (busy = request in progress).
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -15,6 +17,7 @@ export default function Register() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  // Check the fields first, then ask the server to create the account.
   const submit = async (event) => {
     event.preventDefault();
     if (!username.trim() || !email.trim() || !password) return setError("Fill in all three fields to continue.");
@@ -22,6 +25,7 @@ export default function Register() {
     setBusy(true);
     setError("");
     try {
+      // On success, go to Login with a success message.
       await api.register(username.trim(), email.trim(), password);
       navigate("/login", { state: { notice: "Account created. Sign in to begin." } });
     } catch (err) {
@@ -55,21 +59,12 @@ export default function Register() {
             <GlassIcon icon={Lock} tint="green" />
             <label htmlFor="reg-password">Password</label>
             <input id="reg-password" type={showPassword ? "text" : "password"} className="ios-input" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" />
-          </div>
-        </div>
-        <p className="ios-footnote">Use at least 8 characters.</p>
-
-        <div className="ios-group glass-ios">
-          <div className="ios-row">
-            <GlassIcon icon={Eye} tint="orange" />
-            <span className="ios-row__title" id="show-pw-label">
-              Show password
-            </span>
-            <button type="button" role="switch" aria-checked={showPassword} aria-labelledby="show-pw-label" className={`ios-switch${showPassword ? " is-on" : ""}`} onClick={() => setShowPassword((v) => !v)}>
-              <span className="ios-switch__knob" />
+            <button type="button" className="pw-eye" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? "Hide password" : "Show password"}>
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
         </div>
+        <p className="ios-footnote">Use at least 8 characters.</p>
 
         {error && (
           <p className="notice notice--error" role="alert">
@@ -80,6 +75,9 @@ export default function Register() {
         <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
           {busy ? "Creating…" : "Create Account"}
         </button>
+
+        {/* Google creates the account on first sign-in */}
+        <GoogleSignInButton />
 
         <p className="auth-card__switch ios-switch-line">
           Already a member? <Link to="/login">Sign in</Link>

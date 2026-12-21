@@ -1,7 +1,3 @@
-/* ==========================================================
-   Sign in / forgot password (glass card)
-   and Create account (iPhone-Settings glass style)
-   ========================================================== */
 .auth-page {
   display: grid;
   place-items: center;
@@ -60,7 +56,7 @@
   text-decoration: none;
 }
 
-/* ---------- create account: iPhone Settings look ---------- */
+
 .ios-panel {
   display: flex;
   flex-direction: column;
@@ -93,7 +89,7 @@
   color: var(--ink-2);
 }
 
-/* the rounded, inset "grouped list" */
+
 .glass-ios {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.5));
   border: 1px solid rgba(255, 255, 255, 0.85);
@@ -116,7 +112,7 @@
   padding: 10px 16px 10px 14px;
 }
 
-/* hairline separators that start after the icon, like iOS */
+
 .ios-row + .ios-row::before {
   content: "";
   position: absolute;
@@ -167,7 +163,7 @@
   text-align: center;
 }
 
-/* glass app-icon tile (used for the big icon and the small row icons) */
+
 .glass-icon {
   --size: 32px;
   position: relative;
@@ -186,7 +182,7 @@
     0 3px 8px color-mix(in srgb, var(--c2) 40%, transparent);
 }
 
-/* the curved glass highlight across the top half */
+
 .glass-icon::before {
   content: "";
   position: absolute;
@@ -201,7 +197,7 @@
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.28));
 }
 
-/* iOS-style switch with a glass track */
+
 .ios-switch {
   position: relative;
   flex: none;
@@ -233,4 +229,64 @@
 
 .ios-switch.is-on .ios-switch__knob {
   transform: translateX(20px);
+}
+.pw-wrap {
+  position: relative;
+}
+
+.pw-wrap .input {
+  padding-right: 46px;
+}
+
+.pw-eye {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink-3);
+  background: transparent;
+  cursor: pointer;
+}
+
+.pw-wrap .pw-eye {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+}
+
+.pw-eye:hover {
+  color: var(--ink);
+}
+
+.google-signin {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.google-signin__divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.google-signin__divider::before,
+.google-signin__divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.25;
+}
+
+.google-signin__button {
+  display: flex;
+  justify-content: center;
+  min-height: 40px;
 }

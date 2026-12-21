@@ -2,7 +2,6 @@ import { ArrowLeft, LayoutGrid, Layers, Lock, LogOut, User } from "lucide-react"
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
-/* Shared frame for the three Settings screens: top bar + left menu. */
 export default function AccountLayout() {
   const navigate = useNavigate();
   const { signOut } = useAuth();

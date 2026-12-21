@@ -4,7 +4,6 @@ import { useSaved } from "../context/SavedContext";
 import { useToast } from "../context/ToastContext";
 import { useRequireAuth } from "./useRequireAuth";
 
-/* Like / save / copy-link behaviour shared by the story cards and the article page. */
 export function usePostActions(post) {
   const { byId, like: likeInFeed, unlike: unlikeInFeed } = useFeed();
   const { savedIds, toggle } = useSaved();
@@ -13,7 +12,6 @@ export function usePostActions(post) {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // The feed holds the freshest like count / like status for every post.
   const live = byId.get(post._id) || post;
   const liked = Boolean(live.isLikedByCurrentUser);
   const likes = live.likesCount ?? 0;
@@ -23,7 +21,6 @@ export function usePostActions(post) {
     if (busy || !requireAuth()) return;
     setBusy(true);
     try {
-      // Click once to like, click again to unlike.
       if (liked) await unlikeInFeed(post._id);
       else await likeInFeed(post._id);
     } catch (err) {
