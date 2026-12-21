@@ -15,6 +15,7 @@ import CategoryChip from "./CategoryChip";
  */
 export default function ReaderView({ data, media, onClose, children }) {
   return (
+    // Share one reading layout for full stories and short Pulse posts
     <section className="reader glass glass--strong" role="dialog" aria-modal="true" aria-label={data.title || "Pulse"}>
       <button type="button" className="reader__close" onClick={onClose} aria-label="Close">
         <X size={18} aria-hidden="true" />

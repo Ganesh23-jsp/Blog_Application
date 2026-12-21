@@ -19,16 +19,22 @@ export default function MyBlogs() {
   const { reload } = useFeed();
   const toast = useToast();
 
+  // Store the current users posts and manage loading and error states
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const location = useLocation();
+
+  // Select the initial tab using the navigation state, if provided
   const [tab, setTab] = useState(location.state?.tab === "pulse" ? "pulse" : "article");
   const [newestFirst, setNewestFirst] = useState(true);
+
+  // Track the post selected for editing or deletion
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [busy, setBusy] = useState(false);
 
+  // Fetch the authenticated users posts when the component mounts
   useEffect(() => {
     let cancelled = false;
     api
@@ -36,15 +42,19 @@ export default function MyBlogs() {
       .then((data) => !cancelled && setPosts(data.posts || []))
       .catch((err) => !cancelled && setError(err.message))
       .finally(() => !cancelled && setLoading(false));
+
+    // Prevent state updates if the component unmounts before the request completes
     return () => {
       cancelled = true;
     };
   }, []);
 
+  // Separate articles and pulses for independent tab filtering and display the selected post type 
   const articles = useMemo(() => posts.filter((p) => p.type !== "pulse"), [posts]);
   const pulses = useMemo(() => posts.filter((p) => p.type === "pulse"), [posts]);
   const shown = useMemo(() => sortByDate(tab === "pulse" ? pulses : articles, newestFirst), [tab, pulses, articles, newestFirst]);
 
+  // Delete the selected post and synchronize the shared feed
   const confirmDelete = async () => {
     setBusy(true);
     try {
@@ -60,6 +70,7 @@ export default function MyBlogs() {
     }
   };
 
+  // Update the edited post in the local list and refresh the shared feed
   const saved = (updated) => {
     setPosts((current) => current.map((p) => (p._id === updated._id ? { ...p, ...updated } : p)));
     reload();
@@ -67,6 +78,7 @@ export default function MyBlogs() {
     toast("Updated.");
   };
 
+  // Provide edit and delete actions for each post owned by the user
   const ownerButtons = (post) => (
     <>
       <button type="button" className="pill pill--icon" onClick={() => setEditing(post)} aria-label="Edit">
@@ -77,6 +89,7 @@ export default function MyBlogs() {
       </button>
     </>
   );
+
 
   return (
     <AppShell rail>
@@ -89,6 +102,7 @@ export default function MyBlogs() {
         onToggleSort={() => setNewestFirst((v) => !v)}
       />
 
+      {/* Switch between the user's published articles and short Pulses */}
       <div className="tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === "article"} className={`tab${tab === "article" ? " is-on" : ""}`} onClick={() => setTab("article")}>
           Articles <span>{articles.length}</span>
@@ -99,6 +113,7 @@ export default function MyBlogs() {
         <span className="tabs__note">Visible to readers</span>
       </div>
 
+      {/* Display the selected posts with the appropriate empty state and owner actions */}
       <StoryFeed
         posts={shown}
         loading={loading}
@@ -114,7 +129,10 @@ export default function MyBlogs() {
         }
       />
 
+      {/* Open the editing modal for the selected post */}
       {editing && <EditStoryModal post={editing} onClose={() => setEditing(null)} onSaved={saved} />}
+
+      {/* Ask for confirmation before permanently deleting a post */}
       {deleting && (
         <ConfirmDialog
           title={deleting.type === "pulse" ? "Delete this Pulse?" : "Delete this story?"}

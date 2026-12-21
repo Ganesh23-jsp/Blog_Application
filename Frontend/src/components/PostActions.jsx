@@ -25,6 +25,7 @@ export default function PostActions({ post, withSave = false, children }) {
 
   return (
     <>
+      {/* Keep the post's engagement actions together and allow optional additions */}
       <div className="actions">
         <button
           type="button"
@@ -45,6 +46,7 @@ export default function PostActions({ post, withSave = false, children }) {
         {withSave && <SaveButton post={post} />}
         {children}
       </div>
+      {/* Mount the comments overlay only while it is open */}
       {commentsOpen && <CommentsModal post={post} onClose={() => setCommentsOpen(false)} />}
     </>
   );

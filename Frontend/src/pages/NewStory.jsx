@@ -13,18 +13,25 @@ export default function NewStory() {
   const [params] = useSearchParams();
   const { reload } = useFeed();
 
+  // Select the initial publishing mode from the URL query parameter
   const [isPulse, setIsPulse] = useState(params.get("type") === "pulse");
+
+  // Store article content, Pulse text, category, and image selection
   const [title, setTitle] = useState("");
   const [story, setStory] = useState("");
   const [pulse, setPulse] = useState("");
   const [category, setCategory] = useState(DEFAULT_CATEGORY);
   const [file, setFile] = useState(null);
+
+  // Generate a temporary preview URL for the selected image
   const preview = useObjectUrl(file);
   const [error, setError] = useState("");
   const [publishing, setPublishing] = useState(false);
 
+  // Calculate the current Pulse character count
   const used = charCount(pulse);
 
+  // Validate the content and publish the selected post type
   const submit = async (event) => {
     event.preventDefault();
 
@@ -38,15 +45,20 @@ export default function NewStory() {
     setPublishing(true);
     setError("");
     try {
+      // Prepare multipart form data to support both text and image uploads
       const form = new FormData();
       form.append("type", isPulse ? "pulse" : "article");
       form.append("category", category);
       form.append("content", isPulse ? pulse.trim() : story);
+
+      // Include article-specific fields and the optional image
       if (!isPulse) {
         form.append("title", title);
         if (file) form.append("image", file);
       }
       await api.createPost(form);
+
+      // Refresh the shared feed and open My Blogs tab
       reload();
       navigate("/myblogs", { state: { tab: isPulse ? "pulse" : "article" } });
     } catch (err) {
@@ -74,12 +86,14 @@ export default function NewStory() {
             <strong id="mode-label">Pulse</strong>
             <span>A quick memory, text only, up to {PULSE_MAX} characters.</span>
           </div>
+          {/* Switch between article and short Pulse */}
           <button type="button" role="switch" aria-checked={isPulse} aria-labelledby="mode-label" className={`ios-switch${isPulse ? " is-on" : ""}`} onClick={() => setIsPulse((v) => !v)}>
             <span className="ios-switch__knob" />
           </button>
         </div>
 
         {isPulse ? (
+          // Display the short-text editor when Pulse mode is enabled
           <div className="field">
             <label htmlFor="pulse-text">Your moment</label>
             <textarea
@@ -91,11 +105,14 @@ export default function NewStory() {
               placeholder="Tea tastes better in the rain…"
               autoFocus
             />
+
+            {/* Show the character count and indicate when the limit is reached */}
             <p className={`hint hint--counter${used >= PULSE_MAX ? " hint--limit" : ""}`} aria-live="polite">
               {used}/{PULSE_MAX}
             </p>
           </div>
         ) : (
+          // Display the title and content fields when article mode is enabled
           <>
             <div className="field">
               <label htmlFor="story-title">Title</label>
@@ -109,6 +126,7 @@ export default function NewStory() {
           </>
         )}
 
+        {/* Allow users to assign a category to their post */}
         <div className="field">
           <span className="field__label">Category</span>
           <div className="filters" role="radiogroup" aria-label="Category">
@@ -120,6 +138,7 @@ export default function NewStory() {
           </div>
         </div>
 
+        {/* Preview the selected image and allow users to remove it */}
         {!isPulse && preview && (
           <div className="preview">
             <img src={preview} alt="Chosen picture preview" />
@@ -129,6 +148,7 @@ export default function NewStory() {
           </div>
         )}
 
+        {/* Display validation or API errors */}
         {error && (
           <p className="notice notice--error" role="alert">
             {error}
@@ -139,12 +159,15 @@ export default function NewStory() {
           {isPulse ? (
             <span className="hint">No title or picture needed.</span>
           ) : (
+            // Allow users to select an image for the article
             <label className="icon-btn icon-btn--file" title="Add a picture">
               <ImagePlus size={17} aria-hidden="true" />
               <input type="file" accept="image/*" hidden onChange={(e) => setFile(e.target.files?.[0] || null)} />
               <span className="sr-only">Add a picture</span>
             </label>
           )}
+
+          {/* Prevent duplicate publishing requests in submission processing */}
           <button type="submit" className="btn btn--primary" disabled={publishing}>
             {publishing ? "Publishing…" : isPulse ? "Share Pulse" : "Publish Blog"}
           </button>

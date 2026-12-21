@@ -19,9 +19,14 @@ export default function ReaderModal() {
   const [error, setError] = useState("");
   const [zoomed, setZoomed] = useState(false);
 
+  // Return to the background page when opened as a modal, otherwise go Home
   const close = () => (location.state?.background ? navigate(-1) : navigate("/home"));
 
+<<<<<<< HEAD
+  // Fetch the post directly if it is not present in the shared feed
+=======
   // A shared link to a post that is not in the feed yet: load it directly.
+>>>>>>> origin/main
   useEffect(() => {
     if (feedLoading || feedPost) return undefined;
     let cancelled = false;
@@ -36,7 +41,11 @@ export default function ReaderModal() {
 
   const post = feedPost || (fetched?._id === id ? fetched : null);
 
+<<<<<<< HEAD
+  // Count a view once per session for this post
+=======
   // Count one view per post per browser session.
+>>>>>>> origin/main
   useEffect(() => {
     if (!post) return;
     const key = `viewed:${post._id}`;
@@ -63,6 +72,7 @@ export default function ReaderModal() {
 
   return (
     <>
+      {/* Display the reader overlay and optionally open the image lightbox */}
       <Overlay onClose={close}>
         <ReaderView
           data={data}

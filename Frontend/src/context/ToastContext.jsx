@@ -7,6 +7,7 @@ export function ToastProvider({ children }) {
   const [message, setMessage] = useState("");
   const timer = useRef(0);
 
+  // Show the latest message and automatically dismiss it after a short delay
   const push = useCallback((text) => {
     setMessage(text);
     window.clearTimeout(timer.current);
@@ -16,6 +17,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={push}>
       {children}
+      {/* Render notifications above the application content */}
       {message &&
         createPortal(
           <div className="toast" role="status">
@@ -27,4 +29,5 @@ export function ToastProvider({ children }) {
   );
 }
 
+// Provide a reusable hook for displaying toast notifications
 export const useToast = () => useContext(ToastContext);

@@ -8,7 +8,11 @@ import { sortByDate } from "../lib/posts";
 /* The home feed shows long-form articles. Quick memories live on the Pulse page. */
 export default function Home() {
   const { posts, loading, error } = useFeed();
+
+  // Store the sorting order of stories
   const [newestFirst, setNewestFirst] = useState(true);
+
+  // Filter out pulse posts and sort the remaining articles by date
   const articles = useMemo(
     () => sortByDate(posts.filter((post) => post.type !== "pulse"), newestFirst),
     [posts, newestFirst]
@@ -24,10 +28,14 @@ export default function Home() {
         newestFirst={newestFirst}
         onToggleSort={() => setNewestFirst((v) => !v)}
       />
+
+      {/* Display the article section heading and total story count */}
       <div className="section-head">
         <h2>Latest stories</h2>
         <span>{articles.length === 1 ? "1 story" : `${articles.length} stories`}</span>
       </div>
+
+      {/* Render stories along with loading, error, and empty states */}
       <StoryFeed
         posts={articles}
         loading={loading}

@@ -19,6 +19,7 @@ export default function PostCard({ post, variant = "row", authorName, extraActio
   const data = describePost(post);
   const name = authorName || data.authorName;
 
+  // Let card interactions open the post without intercepting nested controls
   const fromControl = (event) => Boolean(event.target.closest("button, a, input"));
   const onClick = (event) => {
     if (!fromControl(event) && window.matchMedia("(pointer: coarse)").matches) open(post._id);
@@ -36,6 +37,7 @@ export default function PostCard({ post, variant = "row", authorName, extraActio
     </button>
   );
 
+  // Render a compact grid tile when the feed uses the tile layout
   if (variant === "tile") {
     return (
       <article className="tile glass" tabIndex={0} onClick={onClick} onDoubleClick={onDoubleClick} onKeyDown={onKeyDown} aria-label={data.title}>

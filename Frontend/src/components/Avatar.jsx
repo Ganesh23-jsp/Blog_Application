@@ -13,6 +13,7 @@ const hash = (text) => Array.from(text).reduce((sum, ch) => (sum * 31 + ch.charC
 
 /* Round avatar: the profile picture if there is one, otherwise coloured initials. */
 export default function Avatar({ name = "?", src = "", size = 32 }) {
+  // Use a stable color for each name and show initials when no image is available
   const [bg, fg] = TONES[hash(name) % TONES.length];
   const style = { width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.38)) };
 

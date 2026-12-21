@@ -9,8 +9,10 @@ import { Pagination } from "./Charts";
 export default function AdminComments() {
   const toast = useToast();
   const [page, setPage] = useState(1);
+  // Load the selected page of comments and expose a reload action after moderation
   const { data, loading, error, reload } = useApi(() => adminApi.comments({ page }), [page]);
 
+  // Delete a comment, notify the moderator, and refresh the current page
   const remove = async (id) => {
     try {
       await adminApi.deleteComment(id);
@@ -27,6 +29,7 @@ export default function AdminComments() {
       <h1 className="admin__title">Comments</h1>
       <p className="admin__sub">The latest comments across Blogo.</p>
 
+      {/* Show loading errors above the moderation table */}
       {error && <p className="notice notice--error">{error}</p>}
 
       <div className="table-wrap" aria-busy={loading}>
@@ -41,6 +44,7 @@ export default function AdminComments() {
             </tr>
           </thead>
           <tbody>
+            {/* List comments with their author, post, and creation time */}
             {data?.comments.map((comment) => (
               <tr key={comment._id}>
                 <td className="table__wrap">{comment.text}</td>
@@ -54,6 +58,7 @@ export default function AdminComments() {
                 </td>
               </tr>
             ))}
+            {/* Explain when the selected page has no comments */}
             {data && data.comments.length === 0 && (
               <tr>
                 <td colSpan={5} className="table__empty">
@@ -64,6 +69,8 @@ export default function AdminComments() {
           </tbody>
         </table>
       </div>
+      
+      {/* Let moderators move between result pages */}
       {data && <Pagination page={data.page} pages={data.pages} onChange={setPage} />}
     </div>
   );
