@@ -1,7 +1,3 @@
-
-
-
-
 .auth-page {
   display: grid;
   place-items: center;
@@ -263,4 +259,34 @@
 
 .pw-eye:hover {
   color: var(--ink);
+}
+
+.google-signin {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.google-signin__divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.google-signin__divider::before,
+.google-signin__divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.25;
+}
+
+.google-signin__button {
+  display: flex;
+  justify-content: center;
+  min-height: 40px;
 }
