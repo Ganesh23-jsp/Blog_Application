@@ -2,9 +2,9 @@ import express from "express";
 import checkAuth, { optionalAuth } from "../middleware/checkAuth.js";
 import {createPost, getPosts,getPostById,updatePost,deletePost,getMyPosts,likePost,unlikePost,viewPost} from "../controller/postController.js";
 import upload from "../middleware/upload.js";
-
+// Backend/routes/postRoutes.js
 const router = express.Router();
-
+// Routes for creating, retrieving, updating, deleting, liking/unliking, and viewing posts
 router.post("/", checkAuth, upload.single("image"), createPost);
 router.get("/", optionalAuth, getPosts);
 router.get("/my-posts", checkAuth, getMyPosts);

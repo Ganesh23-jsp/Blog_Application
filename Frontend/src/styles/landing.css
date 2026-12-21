@@ -1,3 +1,6 @@
+/* ==========================================================
+   Landing page (first page for visitors) + legal pages
+   ========================================================== */
 .landing {
   background: #fbfbff;
   color: var(--ink);
@@ -15,7 +18,7 @@
   color: var(--purple);
 }
 
-
+/* ---------- navigation ---------- */
 .lnav {
   position: sticky;
   top: 0;
@@ -73,7 +76,7 @@
   text-decoration: none;
 }
 
-
+/* ---------- shared section bits ---------- */
 .kicker {
   display: flex;
   align-items: center;
@@ -137,7 +140,7 @@
   text-decoration: underline;
 }
 
-
+/* ---------- hero ---------- */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
@@ -307,7 +310,7 @@
   }
 }
 
-
+/* ---------- split sections ---------- */
 .split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
@@ -457,7 +460,7 @@
   background: var(--purple-soft);
 }
 
-
+/* ---------- editor's picks ---------- */
 .picks {
   padding: 84px max(24px, calc((100% - 1192px) / 2));
   background: #f6f7fd;
@@ -536,7 +539,7 @@
   margin-bottom: 18px;
 }
 
-
+/* ---------- community demo ---------- */
 .convo {
   padding: 16px;
   border-radius: 24px;
@@ -643,7 +646,7 @@
   font-size: 14px;
 }
 
-
+/* ---------- quote band ---------- */
 .quote {
   position: relative;
   padding: 96px 24px;
@@ -694,7 +697,7 @@
   line-height: 1.25;
 }
 
-
+/* ---------- how it works ---------- */
 .how {
   max-width: 1240px;
   margin: 0 auto;
@@ -766,7 +769,7 @@
   color: var(--ink-2);
 }
 
-
+/* ---------- call to action ---------- */
 .cta {
   position: relative;
   max-width: 1192px;
@@ -806,7 +809,7 @@
   bottom: 64px;
 }
 
-
+/* ---------- footer ---------- */
 .lfoot {
   padding: 56px max(24px, calc((100% - 1192px) / 2)) 28px;
   background: #f8f8fd;
@@ -871,7 +874,7 @@
   color: var(--blue);
 }
 
-
+/* ---------- legal pages ---------- */
 .legal {
   max-width: 760px;
   margin: 0 auto;
@@ -902,7 +905,7 @@
   color: var(--ink-2);
 }
 
-
+/* ---------- responsive ---------- */
 @media (max-width: 960px) {
   .hero,
   .split,

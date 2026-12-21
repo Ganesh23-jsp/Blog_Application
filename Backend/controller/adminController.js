@@ -7,18 +7,18 @@ import PasswordReset from "../models/PasswordReset.js";
 import { deletePostsAndRelated } from "../utils/cascade.js";
 
 const DAY = 24 * 60 * 60 * 1000;
-
+// Helper functions
 const fail = (res, status, message) => res.status(status).json({ success: false, message });
 const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const validId = (id) => mongoose.isValidObjectId(id);
-
+// Pagination helper: returns { page, limit, skip } based on query params.
 const paging = (req, fallback = 10) => {
     const page = clamp(parseInt(req.query.page, 10) || 1, 1, 100000);
     const limit = clamp(parseInt(req.query.limit, 10) || fallback, 1, 50);
     return { page, limit, skip: (page - 1) * limit };
 };
-
+// Returns a string like "2026-12-18" for the given date (UTC).
 const dayKey = (date) => date.toISOString().slice(0, 10);
 
 // ["2026-12-01", ..., "2026-12-18"] ending today (UTC)
@@ -58,7 +58,7 @@ export const getOverview = async (req, res, next) => {
             }]),
             Post.aggregate([{ $group: { _id: typeOf, count: { $sum: 1 } } }])
         ]);
-
+// Create a map of post types to their counts for easy access.
         const counts = Object.fromEntries(byType.map((row) => [row._id, row.count]));
         const articles = counts.article || 0;
         const pulses = counts.pulse || 0;
@@ -171,7 +171,7 @@ export const getAnalytics = async (req, res, next) => {
                 { $project: { username: { $arrayElemAt: ["$u.username", 0] }, posts: 1, likes: 1, views: 1 } }
             ])
         ]);
-
+// Create a map of dates to their index in the series for easy access.
         const series = lastDays(days).map((date) => ({ date, articles: 0, pulses: 0, users: 0, comments: 0 }));
         const index = new Map(series.map((row, i) => [row.date, i]));
 
@@ -209,7 +209,7 @@ export const getAnalytics = async (req, res, next) => {
     }
 };
 
-/* ------------------------------------------------------------------- users */
+// users 
 export const listUsers = async (req, res, next) => {
     try {
         const { page, limit, skip } = paging(req);
@@ -277,7 +277,7 @@ export const setUserBlocked = async (req, res, next) => {
         next(error);
     }
 };
-
+//delete user and all their content
 export const deleteUser = async (req, res, next) => {
     try {
         const { id } = req.params;

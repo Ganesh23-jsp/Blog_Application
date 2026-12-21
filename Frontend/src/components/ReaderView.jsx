@@ -2,6 +2,17 @@ import { X } from "lucide-react";
 import Avatar from "./Avatar";
 import CategoryChip from "./CategoryChip";
 
+/*
+ * The reading card that opens on double-click / "Read More"
+ * (same look as the modal in the landing page design).
+ *
+ * `data`   -> the object from describePost()
+ * `media`  -> the picture (an <img> or an illustration)
+ * `children` -> the actions row
+ *
+ * The picture sits BELOW the text. To put it on top instead, open
+ * styles/reader.css and change `.reader__figure { order: 1 }` to `order: -1`.
+ */
 export default function ReaderView({ data, media, onClose, children }) {
   return (
     <section className="reader glass glass--strong" role="dialog" aria-modal="true" aria-label={data.title || "Pulse"}>

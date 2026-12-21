@@ -5,6 +5,7 @@ import StoryFeed from "../components/StoryFeed";
 import { useFeed } from "../context/FeedContext";
 import { sortByDate } from "../lib/posts";
 
+/* The home feed shows long-form articles. Quick memories live on the Pulse page. */
 export default function Home() {
   const { posts, loading, error } = useFeed();
   const [newestFirst, setNewestFirst] = useState(true);

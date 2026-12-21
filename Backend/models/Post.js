@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { CATEGORIES, DEFAULT_CATEGORY, PULSE_MAX, charCount } from "../config/postRules.js";
-
+// Define the Post schema
 const postSchema = new mongoose.Schema({
     author: {
         type: mongoose.Schema.Types.ObjectId,
@@ -55,7 +55,7 @@ const postSchema = new mongoose.Schema({
 }, {
     timestamps: true
 });
-
+// Validation logic for posts
 postSchema.pre("validate", function () {
     if (this.type === "pulse") {
         if (!this.content) {
@@ -73,7 +73,7 @@ postSchema.pre("validate", function () {
         this.invalidate("content", "A post must contain text or an image");
     }
 });
-
+// Create the Post model
 const Post = mongoose.model("Post", postSchema);
 
 export default Post;

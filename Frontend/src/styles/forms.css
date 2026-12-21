@@ -1,3 +1,6 @@
+/* ==========================================================
+   Forms: fields, inputs, compose card, settings cards
+   ========================================================== */
 .card {
   padding: 22px;
   border-radius: var(--r-xl);
@@ -140,7 +143,7 @@ select.input {
   appearance: auto;
 }
 
-
+/* Article / Pulse toggle row */
 .mode-row {
   display: flex;
   align-items: center;

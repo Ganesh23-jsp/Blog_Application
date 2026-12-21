@@ -5,6 +5,7 @@ import { api } from "../lib/api";
 import { CATEGORIES, PULSE_MAX, charCount, clampChars, describePost } from "../lib/posts";
 import Overlay from "./Overlay";
 
+/* Edit an article (title, story, category, picture) or a Pulse (text, category). */
 export default function EditStoryModal({ post, onClose, onSaved }) {
   const info = useMemo(() => describePost(post), [post]);
   const isPulse = info.isPulse;

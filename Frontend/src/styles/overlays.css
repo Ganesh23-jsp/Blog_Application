@@ -1,3 +1,7 @@
+/* ==========================================================
+   Modals: overlay, Instagram-style comments, edit, confirm,
+   image lightbox
+   ========================================================== */
 .overlay {
   position: fixed;
   inset: 0;
@@ -59,12 +63,12 @@
   width: min(100%, 380px);
 }
 
-
+/* ---------- comments (Instagram style) ---------- */
 .ig {
   display: flex;
   flex-direction: column;
   width: min(100%, 440px);
-  height: min(640px, 82vh);
+  height: min(640px, 82vh); /* fixed size: the list scrolls */
   overflow: hidden;
   border-radius: 22px;
   box-shadow: 0 30px 70px rgba(20, 24, 70, 0.28), inset 0 1px 0 #fff;
@@ -203,7 +207,7 @@
   }
 }
 
-
+/* ---------- lightbox ---------- */
 .lightbox__close {
   position: absolute;
   top: 18px;
@@ -218,8 +222,8 @@
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
 }
 
-
-
+/* Cards that float over the dimmed page are (almost) solid white,
+   like the modal in the landing page design. */
 .overlay .glass,
 .overlay .glass--strong {
   background: rgba(255, 255, 255, 0.97);

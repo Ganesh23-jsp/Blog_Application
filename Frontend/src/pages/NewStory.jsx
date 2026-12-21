@@ -65,6 +65,7 @@ export default function NewStory() {
       />
 
       <form className="card glass form-card" onSubmit={submit}>
+        {/* the toggle: article (long) or Pulse (quick memory) */}
         <div className="mode-row">
           <span className="mode-row__icon">
             <Zap size={17} aria-hidden="true" />

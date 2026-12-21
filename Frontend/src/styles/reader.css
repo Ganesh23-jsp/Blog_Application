@@ -1,7 +1,7 @@
-
-
-
-
+/* ==========================================================
+   Reading card (double-click / Read More) — modal look from
+   the landing page design, with glass kept.
+   ========================================================== */
 .reader {
   position: relative;
   display: flex;
@@ -108,9 +108,9 @@
   color: var(--ink);
 }
 
-
-
-
+/* The picture sits below the text.
+   To show it above the text (as in the landing page sample),
+   change `order: 1` to `order: -1`. */
 .reader__figure {
   order: 1;
   margin: 6px 0 16px;

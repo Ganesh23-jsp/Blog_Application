@@ -1,6 +1,6 @@
 import Comment from "../models/Comment.js";
 import Post from "../models/Post.js";   
-
+// Controller for handling comment-related operations
 export const createComment = async (req, res, next) => {
     try {
         const { text } = req.body;
@@ -32,7 +32,7 @@ export const createComment = async (req, res, next) => {
         next(error);
     }
 };
-
+// Controller for retrieving comments for a specific post
 export const getComments = async (req, res, next) => {
     try {
         const comments = await Comment.find({
@@ -51,7 +51,7 @@ export const getComments = async (req, res, next) => {
         next(error);
     }
 };
-
+// Controller for deleting a comment
 export const deleteComment = async (req, res, next) => {
     try {
         const comment = await Comment.findById(req.params.commentId);

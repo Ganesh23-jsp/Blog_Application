@@ -7,6 +7,7 @@ import StoryFeed from "../components/StoryFeed";
 import { useFeed } from "../context/FeedContext";
 import { sortByDate } from "../lib/posts";
 
+/* Pulse = quick memories, each at most 60 characters. */
 export default function Pulse() {
   const { posts, loading, error } = useFeed();
   const [newestFirst, setNewestFirst] = useState(true);

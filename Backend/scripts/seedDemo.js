@@ -27,13 +27,13 @@ if (process.env.NODE_ENV === "production" && !force) {
     console.error("Refusing to run in production. Add --force if you really want demo data there.");
     process.exit(1);
 }
-
+// Helper functions for random selection and date calculations
 const pick = (list, n) => list[n % list.length];
 const rand = (max) => Math.floor(Math.random() * max);
 const daysAgo = (d, extraHours = 0) => new Date(Date.now() - d * DAY - extraHours * 3600000);
-
+// Demo data arrays for users, articles, pulses, and comments
 const PEOPLE = ["maya", "theo", "nadia", "arjun", "lena", "kofi"];
-
+// Demo articles with title, category, and content
 const ARTICLES = [
     ["The quiet art of noticing", "Life & culture", "The first time I walked around the lake without my phone, I spent most of the morning reaching for it.\n\nThen a flock of birds lifted from the reeds, and I forgot what I had been looking for."],
     ["Make room for small rituals", "Creativity", "Most of my best ideas arrive while the kettle is heating.\n\nA ritual does not need to be impressive. It only needs to be repeated until it feels like home."],
@@ -44,7 +44,7 @@ const ARTICLES = [
     ["Soup for the second week of rain", "Food", "Onions, patience, and whatever is left in the fridge.\n\nGood soup is mostly a matter of staying near the stove."],
     ["Ten minutes on the train", "Life & culture", "I started reading on my commute instead of scrolling.\n\nBy the end of the month I had finished two books and one long-overdue thought."]
 ];
-
+// Demo pulses with content and category
 const PULSES = [
     ["Tea tastes better in the rain", "Life & culture"],
     ["Found my old notebook today", "Creativity"],
@@ -57,7 +57,7 @@ const PULSES = [
     ["A stranger smiled at the station", "Travel"],
     ["Cold water, warm sun, good day", "Wellness"]
 ];
-
+// Demo comments for posts
 const COMMENTS = [
     "This made me slow down. Thank you.",
     "I read this twice. Beautiful.",
@@ -67,9 +67,9 @@ const COMMENTS = [
     "More of this, please!",
     "That last line stayed with me."
 ];
-
+// Connect to the MongoDB database using the connection string from environment variables
 await mongoose.connect(process.env.MONGO_URI);
-
+// Find all demo users by their email pattern and collect their IDs
 const demoUsers = await User.find({ email: /@demo\.blogo\.invalid$/ }).select("_id");
 const demoIds = demoUsers.map((u) => u._id);
 
@@ -83,12 +83,12 @@ if (demoIds.length) {
     await User.deleteMany({ _id: { $in: demoIds } });
     console.log(`Removed ${demoIds.length} demo users and their content.`);
 }
-
+// If the --remove flag was passed, exit now after clearing demo data.
 if (remove) {
     await mongoose.disconnect();
     process.exit(0);
 }
-
+// Create a locked password for demo users and insert them into the database
 const lockedPassword = await bcrypt.hash(crypto.randomBytes(24).toString("hex"), 10);
 const users = PEOPLE.map((name, i) => ({
     _id: new mongoose.Types.ObjectId(),
@@ -104,7 +104,7 @@ const users = PEOPLE.map((name, i) => ({
     updatedAt: daysAgo(40 - i * 6)
 }));
 await User.collection.insertMany(users);
-
+// Create demo posts (articles and pulses) with random authors, content, and timestamps
 const posts = [];
 ARTICLES.forEach(([title, category, content], i) => {
     const created = daysAgo(2 + i * 4, rand(20));
@@ -130,7 +130,7 @@ for (const post of posts) {
     post.likesCount = likers.length;
 }
 await Post.collection.insertMany(posts);
-
+// Create demo comments and saved posts for the created posts, with random authors and timestamps
 const comments = [];
 const saves = [];
 posts.forEach((post, i) => {
@@ -151,6 +151,6 @@ posts.forEach((post, i) => {
 });
 if (comments.length) await Comment.collection.insertMany(comments);
 if (saves.length) await SavedPost.collection.insertMany(saves);
-
+// Log the counts of demo data added and disconnect from the database
 console.log(`Demo data added: ${users.length} users, ${ARTICLES.length} articles, ${PULSES.length} pulses, ${comments.length} comments, ${saves.length} saves.`);
 await mongoose.disconnect();
