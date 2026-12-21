@@ -1,5 +1,5 @@
 export const PULSE_MAX = 60; 
-
+// Maximum number of posts to fetch for the pulse feed.
 export const CATEGORIES = [
     "Life & culture",
     "Creativity",

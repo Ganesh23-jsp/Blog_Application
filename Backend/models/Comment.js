@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-
+// Define the Comment schema
 const commentSchema = new mongoose.Schema({
     post: {
         type: mongoose.Schema.Types.ObjectId,
@@ -19,7 +19,7 @@ const commentSchema = new mongoose.Schema({
 }, {
     timestamps: true
 });
-
+// Create the Comment model
 const Comment = mongoose.model("Comment", commentSchema);
 
 export default Comment;

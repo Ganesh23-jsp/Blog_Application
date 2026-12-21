@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-
+// Connect to MongoDB using the connection string from the environment variable.
 const connectDB = async () => {
     try {
         const connection = await mongoose.connect(process.env.MONGO_URI);

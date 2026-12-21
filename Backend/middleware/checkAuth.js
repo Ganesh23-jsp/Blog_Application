@@ -1,10 +1,10 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
-
+// Middleware to check if the user is authenticated
 const reject = (res, status, message) =>
     res.status(status).json({ success: false, message });
 
-
+// Middleware to check if the user is authenticated
 const checkAuth = async (req, res, next) => {
     try {
         const authHeader = req.headers.authorization;
@@ -33,7 +33,7 @@ const checkAuth = async (req, res, next) => {
         return reject(res, 401, "Invalid or expired token");
     }
 };
-
+// Middleware to optionally check if the user is authenticated
 export const optionalAuth = (req, res, next) => {
     const authHeader = req.headers.authorization;
     if (!authHeader) {

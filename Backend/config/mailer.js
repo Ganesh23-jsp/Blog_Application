@@ -1,11 +1,11 @@
 
 const BREVO_URL = "https://api.brevo.com/v3/smtp/email";
-
+// Configuration
 export const mailConfigStatus = () => ({
     apiKey: Boolean(process.env.BREVO_API_KEY),
     sender: Boolean(process.env.EMAIL_USER)
 });
-
+// Send email using Brevo (formerly Sendinblue) SMTP API.
 const transporter = {
     async sendMail({ from, to, subject, text }) {
         const apiKey = process.env.BREVO_API_KEY;

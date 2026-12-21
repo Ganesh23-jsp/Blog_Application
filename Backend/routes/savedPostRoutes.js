@@ -5,9 +5,9 @@ import {
     unsavePost,
     getSavedPosts
 } from "../controller/savedPostController.js";
-
+// Backend/routes/savedPostRoutes.js
 const router = express.Router();
-
+// Routes for saving, unsaving, and retrieving saved posts
 router.post("/:postId", checkAuth, savePost);
 router.delete("/:postId", checkAuth, unsavePost);
 router.get("/", checkAuth, getSavedPosts);
