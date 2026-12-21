@@ -1,5 +1,8 @@
+// Logged-in user actions: view profile, edit profile, change password.
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
+
+// Returns the current user, without the password hash.
 export const getProfile = async (req, res, next) => {
     try {
         const user = await User.findById(req.userId).select("-password");
@@ -21,11 +24,13 @@ export const getProfile = async (req, res, next) => {
     }
 };
 
+// Updates username and bio.
 export const updateProfile = async (req, res, next) => {
     try {
         const username = typeof req.body.username === "string" ? req.body.username.trim() : undefined;
         const { bio } = req.body;
 
+        // A new username must be non-empty, unused and not reserved.
         if (username !== undefined) {
             if (!username) {
                 return res.status(400).json({ success: false, message: "Username can't be empty" });
@@ -67,6 +72,7 @@ export const updateProfile = async (req, res, next) => {
     }
 };
 
+// Changes the password after checking the current one.
 export const changePassword = async (req, res, next) => {
     try {
         const { currentPassword, newPassword, confirmPassword } = req.body;
@@ -101,6 +107,14 @@ export const changePassword = async (req, res, next) => {
             });
         }
 
+        // Google-only accounts have no current password to check.
+        if (!user.password) {
+            return res.status(400).json({
+                success: false,
+                message: "You sign in with Google. Use Forgot password to set a password."
+            });
+        }
+
         const isPasswordCorrect = await bcrypt.compare(
             currentPassword,
             user.password
@@ -113,6 +127,7 @@ export const changePassword = async (req, res, next) => {
             });
         }
 
+        // Save the hash of the new password.
         user.password = await bcrypt.hash(newPassword, 10);
 
         await user.save();
