@@ -6,7 +6,6 @@ export default function AccountLayout() {
   const navigate = useNavigate();
   const { signOut } = useAuth();
 
-  // Clear the authentication session and redirect to login.
   const logout = () => {
     signOut();
     navigate("/login");
@@ -14,7 +13,6 @@ export default function AccountLayout() {
 
   return (
     <div className="acct">
-      {/* Account settings header */}
       <header className="acct__bar">
         <div className="acct__brand">
           <span className="acct__logo">
@@ -26,7 +24,6 @@ export default function AccountLayout() {
       </header>
 
       <div className="acct__body">
-        {/* Account settings sidebar navigation */}
         <aside className="acct__side">
           <p className="acct__label">Account</p>
           <nav aria-label="Account settings">
@@ -41,7 +38,6 @@ export default function AccountLayout() {
             </NavLink>
           </nav>
 
-          {/* Navigation to Bloggo or Sign out actions */}
           <div className="acct__side-foot">
             <Link to="/home" className="acct__link">
               <ArrowLeft size={16} aria-hidden="true" /> Back to Blogo
@@ -52,7 +48,6 @@ export default function AccountLayout() {
           </div>
         </aside>
 
-        {/* Render the selected settings page inside the account layout */}
         <main className="acct__main">
           <Outlet />
         </main>

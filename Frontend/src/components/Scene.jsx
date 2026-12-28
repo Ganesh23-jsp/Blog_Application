@@ -1,11 +1,5 @@
 import { useId } from "react";
 
-/*
- * Soft illustrated scenes used where the design shows photographs
- * (landing page, and posts that have no picture).
- * To use a real photo instead, render an <img src="/landing/photo.jpg"> where
- * you see <Scene /> (put the file in the `public/landing` folder).
- */
 const CATEGORY_SCENE = {
   "Life & culture": "lake",
   Creativity: "coffee",
@@ -130,7 +124,6 @@ const SCENES = {
 
 export default function Scene({ kind = "lake", seed = "" }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  // Choose a scene directly or infer one from the supplied category
   const name = kind === "auto" ? CATEGORY_SCENE[seed] || "lake" : kind;
 
   return (

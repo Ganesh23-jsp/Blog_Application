@@ -1,10 +1,7 @@
 import { Link } from "react-router-dom";
 import { renderPost } from "./renderPost";
 
-/* Loading skeletons, errors, empty states, then the cards.
-   layout "list" = one column, "grid" = responsive card grid. */
 export default function StoryFeed({ posts, loading, error, empty, layout = "list", renderCard, hint = true }) {
-  // Render placeholders while loading so the feed keeps its layout
   if (loading) {
     return (
       <div className={layout === "grid" ? "card-grid" : "story-list"} aria-busy="true">
@@ -23,7 +20,6 @@ export default function StoryFeed({ posts, loading, error, empty, layout = "list
     );
   }
 
-  // Show a helpful empty state when the selected feed has no posts
   if (posts.length === 0) {
     return (
       <div className="empty glass">

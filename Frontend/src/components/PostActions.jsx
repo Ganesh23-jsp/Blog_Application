@@ -18,14 +18,12 @@ export function SaveButton({ post }) {
   );
 }
 
-/* Like (click again to unlike), comments, copy link. `children` adds extra buttons. */
 export default function PostActions({ post, withSave = false, children }) {
   const { liked, likes, copied, like, copyLink } = usePostActions(post);
   const [commentsOpen, setCommentsOpen] = useState(false);
 
   return (
     <>
-      {/* Keep the post's engagement actions together and allow optional additions */}
       <div className="actions">
         <button
           type="button"
@@ -46,7 +44,6 @@ export default function PostActions({ post, withSave = false, children }) {
         {withSave && <SaveButton post={post} />}
         {children}
       </div>
-      {/* Mount the comments overlay only while it is open */}
       {commentsOpen && <CommentsModal post={post} onClose={() => setCommentsOpen(false)} />}
     </>
   );

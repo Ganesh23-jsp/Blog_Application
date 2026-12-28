@@ -1,4 +1,3 @@
-// Middleware to require admin access for certain routes
 const requireAdmin = (req, res, next) => {
     if (req.userRole !== "admin") {
         return res.status(403).json({
@@ -8,5 +7,5 @@ const requireAdmin = (req, res, next) => {
     }
     next();
 };
-// Export the middleware function for use in other parts of the application
+
 export default requireAdmin;

@@ -1,7 +1,6 @@
 import LandingFooter from "../landing/LandingFooter";
 import LandingNav from "../landing/LandingNav";
 
-// Store the content for the Privacy Policy and Terms of Service pages
 const PAGES = {
   privacy: {
     title: "Privacy Policy",
@@ -26,7 +25,6 @@ const PAGES = {
 };
 
 export default function Legal({ page }) {
-  // Select the legal page content based on the page prop
   const content = PAGES[page];
   return (
     <div className="landing">
@@ -35,8 +33,6 @@ export default function Legal({ page }) {
         <p className="kicker">Legal</p>
         <h1>{content.title}</h1>
         <p className="section-lead">{content.intro}</p>
-
-        {/* Render each legal section using its heading and description */}
         {content.sections.map(([heading, text]) => (
           <section key={heading}>
             <h2>{heading}</h2>

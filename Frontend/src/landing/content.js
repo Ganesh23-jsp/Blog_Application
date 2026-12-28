@@ -1,9 +1,4 @@
-<<<<<<< HEAD
-// Sample Posts data for Landing Page
-=======
-/* Everything written on the landing page lives here, so it is easy to edit. */
 
->>>>>>> origin/main
 export const SAMPLE_POSTS = [
   {
     id: "sample-1",
