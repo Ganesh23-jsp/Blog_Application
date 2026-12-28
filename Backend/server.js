@@ -1,3 +1,4 @@
+// Entry point: sets up Express, connects the routes and starts the server.
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
@@ -16,12 +17,14 @@ import { mailConfigStatus } from "./config/mailer.js";
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Render (and most hosts) sit behind a proxy; this makes req.ip the real visitor IP.
+// Behind a host proxy (like Render), this gives the visitor's real IP.
 app.set("trust proxy", 1);
 
+// Allow the frontend to call the API, and read JSON request bodies.
 app.use(cors());
 app.use(express.json());
 
+// Each group of URLs has its own route file.
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/posts", postRoutes);
@@ -30,6 +33,7 @@ app.use("/api/saved-posts", savedPostRoutes);
 app.use("/api/admin", adminRoutes);
 app.use(logger);
 
+// Simple check that the server is up.
 app.get("/about", (req, res) => {
     res.status(200).json({
         success: true,
@@ -37,8 +41,8 @@ app.get("/about", (req, res) => {
     });
 });
 
-// Open https://<your-backend>/api/health after deploying to see what is configured.
-// It only shows true/false, never the secrets themselves.
+
+// Shows which settings are present (true/false only, never the values).
 app.get("/api/health", (req, res) => {
     res.status(200).json({
         success: true,
@@ -47,13 +51,16 @@ app.get("/api/health", (req, res) => {
             database: Boolean(process.env.MONGO_URI),
             jwtSecret: Boolean(process.env.JWT_SECRET),
             adminAccount: Boolean(process.env.ADMIN_EMAIL) && (process.env.ADMIN_PASSWORD || "").length >= 12,
+            googleLogin: Boolean(process.env.GOOGLE_CLIENT_ID),
             mail: mailConfigStatus()
         }
     });
 });
 
+// Catches errors passed on by next(error).
 app.use(errorHandler);
 
+// Connect to the database first, prepare the admin, then accept requests.
 connectDB().then(async () => {
     try {
         await ensureAdmin();

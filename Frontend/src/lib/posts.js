@@ -1,12 +1,3 @@
-/*
- * Post helpers shared by every screen.
- *
- * A post is either
- *   - an ARTICLE: title + long story (+ optional picture), or
- *   - a PULSE: a quick memory of at most 60 characters (text only).
- *
- * Keep PULSE_MAX and CATEGORIES in sync with Backend/config/postRules.js
- */
 export const PULSE_MAX = 60;
 
 export const CATEGORIES = [
@@ -21,7 +12,6 @@ export const CATEGORIES = [
 
 export const DEFAULT_CATEGORY = "Life & culture";
 
-// Counts real characters (Telugu and emoji included).
 export const charCount = (text = "") => Array.from(text).length;
 export const clampChars = (text = "", max = PULSE_MAX) => Array.from(text).slice(0, max).join("");
 
@@ -39,7 +29,6 @@ export const initials = (name = "?") =>
 const toParagraphs = (content = "") =>
   content.replace(/\r\n/g, "\n").trim().split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
 
-/* Older posts (before titles existed) kept the title as the first line of content. */
 export function splitLegacyContent(content = "") {
   const text = content.replace(/\r\n/g, "\n").trim();
   if (!text) return { title: "Untitled story", paragraphs: [] };
@@ -61,7 +50,6 @@ export function formatDate(value) {
   return new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-/* "just now", "5m", "3h", "2d", "4w", then a date. */
 export function timeAgo(value) {
   if (!value) return "";
   const seconds = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 1000));
@@ -76,7 +64,6 @@ export function timeAgo(value) {
   return formatDate(value);
 }
 
-/* One normalised shape that every card and the reader use. */
 export function describePost(post) {
   const isPulse = post.type === "pulse";
   const legacy = !isPulse && !post.title ? splitLegacyContent(post.content) : null;

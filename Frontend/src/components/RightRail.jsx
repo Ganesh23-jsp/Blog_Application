@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useFeed } from "../context/FeedContext";
 import { describePost } from "../lib/posts";
 
-/* "The Sunday note", "Editor's shelf" (most-liked articles) and a Pulse prompt. */
 export default function RightRail() {
   const { posts } = useFeed();
   const shelf = posts

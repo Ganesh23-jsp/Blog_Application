@@ -1,7 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-/* Only the admin gets in. (The server checks the role again on every request.) */
 export default function AdminRoute() {
   const { isAuthed, isAdmin, profileReady } = useAuth();
   const location = useLocation();

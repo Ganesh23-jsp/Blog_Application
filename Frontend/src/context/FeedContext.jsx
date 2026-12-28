@@ -1,11 +1,9 @@
-/* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api } from "../lib/api";
 import { useAuth } from "./AuthContext";
 
 const FeedContext = createContext(null);
 
-/* Loads GET /api/posts once and shares it with every page. */
 export function FeedProvider({ children }) {
   const { token } = useAuth();
   const [posts, setPosts] = useState([]);

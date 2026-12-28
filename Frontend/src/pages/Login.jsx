@@ -1,26 +1,35 @@
+// Login page: email/username with password, or Google.
+import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import GoogleSignInButton from "../components/GoogleSignInButton";
 import Logo from "../components/Logo";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../lib/api";
 
+// Shows the sign-in form and handles password login.
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const { signIn } = useAuth();
+  // Form values and screen state (busy = request in progress).
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  // Message passed from another page, e.g. "Account created".
   const notice = location.state?.notice;
 
+  // Runs when the form is submitted.
   const submit = async (event) => {
     event.preventDefault();
     if (!identifier.trim() || !password) return setError("Enter your email and password.");
     setBusy(true);
     setError("");
     try {
+      // Send the details, save the token, then open the right page.
       const data = await api.login(identifier.trim(), password);
       signIn(data.token);
       navigate(data.user?.role === "admin" ? "/admin" : location.state?.from || "/home", { replace: true });
@@ -50,7 +59,12 @@ export default function Login() {
         </div>
         <div className="field">
           <label htmlFor="password">Password</label>
-          <input id="password" type="password" className="input" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" />
+          <div className="pw-wrap">
+            <input id="password" type={showPassword ? "text" : "password"} className="input" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" />
+            <button type="button" className="pw-eye" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? "Hide password" : "Show password"}>
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
         </div>
 
         {error && (
@@ -67,6 +81,9 @@ export default function Login() {
             Forgot password?
           </Link>
         </div>
+
+        {/* Google sign-in option */}
+        <GoogleSignInButton />
 
         <p className="auth-card__switch">
           New to Blogo? <Link to="/register">Create an account</Link>

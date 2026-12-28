@@ -1,3 +1,5 @@
+// Authentication logic: register, login, Google login and password reset.
+import { OAuth2Client } from "google-auth-library";
 import PasswordReset from "../models/PasswordReset.js";
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
@@ -6,14 +8,51 @@ import jwt from "jsonwebtoken";
 import transporter from "../config/mailer.js";
 import { clearLoginAttempts } from "../middleware/loginLimiter.js";
 
+// Names that ordinary users are not allowed to take.
 const RESERVED_USERNAMES = ["admin", "administrator", "root", "blogo", "support", "moderator"];
+// Admin email from .env, read when needed so it is always loaded.
 const adminEmail = () => (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+// Checks that a Google token is genuine.
+const googleClient = new OAuth2Client();
+
+// Creates the app's own login token (JWT), shared by both login methods.
+// "tv" (token version) lets the server cancel old tokens.
+const createToken = (user) =>
+    jwt.sign(
+        { userId: user._id, tv: user.tokenVersion || 0 },
+        process.env.JWT_SECRET,
+        // The admin session is shorter on purpose.
+        { expiresIn: user.role === "admin" ? "12h" : "7d" }
+    );
+
+// The user details that are safe to send to the frontend.
+const publicUser = (user) => ({
+    id: user._id,
+    username: user.username,
+    email: user.email,
+    role: user.role
+});
+
+// Builds a free username from the person's Google name, e.g. "raviteja" or "raviteja-4f2a".
+const makeUsername = async (name) => {
+    const base = name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 20) || "user";
+    let username = base;
+
+    // Add a random ending while the name is reserved or already taken.
+    while (RESERVED_USERNAMES.includes(username) || await User.exists({ username })) {
+        username = `${base}-${crypto.randomBytes(2).toString("hex")}`;
+    }
+    return username;
+};
+
+// POST /api/auth/register - creates an account with username, email and password.
 export const registerUser = async (req, res, next) => {
     try {
         const username = (req.body.username || "").trim();
         const email = (req.body.email || "").toLowerCase().trim();
         const password = req.body.password;
 
+        // Every field must be filled in.
         if (!username || !email || !password) {
             return res.status(400).json({
                 success: false,
@@ -36,6 +75,7 @@ export const registerUser = async (req, res, next) => {
             });
         }
 
+        // Email and username must both be unused.
         const existingUser = await User.findOne({
             $or: [{ email }, { username }]
         });
@@ -47,6 +87,7 @@ export const registerUser = async (req, res, next) => {
             });
         }
 
+        // Store only a hash of the password.
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = await User.create({
@@ -72,6 +113,7 @@ export const registerUser = async (req, res, next) => {
     }
 };
 
+// POST /api/auth/login - signs in with username or email plus password.
 export const loginUser = async (req, res, next) => {
     try {
         const { identifier, password } = req.body;
@@ -83,6 +125,7 @@ export const loginUser = async (req, res, next) => {
             });
         }
 
+        // "identifier" can be either the email or the username.
         const user = await User.findOne({
             $or: [
                 { email: identifier.toLowerCase() },
@@ -90,13 +133,15 @@ export const loginUser = async (req, res, next) => {
             ]
         });
 
-        if (!user) {
+        // A Google-only account has no password, so password login is refused.
+        if (!user || !user.password) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid username/email or password"
             });
         }
 
+        // Compare the typed password with the stored hash.
         const isPasswordCorrect = await bcrypt.compare(
             password,
             user.password
@@ -109,6 +154,7 @@ export const loginUser = async (req, res, next) => {
             });
         }
 
+        // Suspended accounts cannot sign in.
         if (user.isBlocked) {
             return res.status(403).json({
                 success: false,
@@ -116,13 +162,9 @@ export const loginUser = async (req, res, next) => {
             });
         }
 
-        const token = jwt.sign(
-            { userId: user._id, tv: user.tokenVersion || 0 },
-            process.env.JWT_SECRET,
-            // The admin session is shorter on purpose.
-            { expiresIn: user.role === "admin" ? "12h" : "7d" }
-        );
+        const token = createToken(user);
 
+        // Success: reset the failed-attempt counter and record the login time.
         clearLoginAttempts(req);
         User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => {});
 
@@ -130,12 +172,120 @@ export const loginUser = async (req, res, next) => {
             success: true,
             message: "Login successful",
             token,
-            user: {
-                id: user._id,
-                username: user.username,
-                email: user.email,
-                role: user.role
+            user: publicUser(user)
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// POST /api/auth/google - signs in (or signs up) with a Google account.
+// The frontend sends { credential }, the ID token given by Google's button.
+export const googleLogin = async (req, res, next) => {
+    try {
+        const { credential } = req.body;
+        const clientId = process.env.GOOGLE_CLIENT_ID;
+
+        if (!clientId) {
+            return res.status(503).json({
+                success: false,
+                message: "Google sign-in is not set up on the server"
+            });
+        }
+
+        if (!credential) {
+            return res.status(400).json({
+                success: false,
+                message: "Google credential is required"
+            });
+        }
+
+        // Step 1: verify the token's signature, expiry, and that it was made for our app.
+        let profile;
+        try {
+            const ticket = await googleClient.verifyIdToken({
+                idToken: credential,
+                audience: clientId
+            });
+            profile = ticket.getPayload();
+        } catch (verifyError) {
+            console.error("[google] Token rejected:", verifyError.message);
+            return res.status(401).json({
+                success: false,
+                message: "Google sign-in failed. Please try again."
+            });
+        }
+
+        const email = (profile.email || "").toLowerCase();
+
+        if (!email || !profile.email_verified) {
+            return res.status(401).json({
+                success: false,
+                message: "Your Google email is not verified"
+            });
+        }
+
+        // The admin signs in only with the password set on the server.
+        if (email === adminEmail()) {
+            return res.status(403).json({
+                success: false,
+                message: "Please sign in with your password"
+            });
+        }
+
+        // Step 2: find a returning Google user, or else an account with the same email.
+        let user = await User.findOne({ googleId: profile.sub })
+            || await User.findOne({ email });
+
+        if (user?.isBlocked) {
+            return res.status(403).json({
+                success: false,
+                message: "This account has been suspended"
+            });
+        }
+
+        if (!user) {
+            // Step 3a: first visit, so create a new account without a password.
+            user = await User.create({
+                username: await makeUsername(profile.name || email.split("@")[0]),
+                email,
+                googleId: profile.sub,
+                profileImage: profile.picture || ""
+            });
+        } else if (!user.googleId) {
+            // Step 3b: link Google to an existing password account.
+            // Only for Gmail or Google Workspace, where Google controls the address.
+            if (!email.endsWith("@gmail.com") && !profile.hd) {
+                return res.status(409).json({
+                    success: false,
+                    message: "Please sign in with your password"
+                });
             }
+
+            // Registration does not verify emails, so someone else may have set this
+            // password. Remove it and cancel old sessions. The real owner can set a
+            // new one with "Forgot password".
+            user.googleId = profile.sub;
+            user.password = undefined;
+            user.tokenVersion = (user.tokenVersion || 0) + 1;
+            await user.save();
+        } else if (user.googleId !== profile.sub) {
+            // The email is already linked to a different Google account.
+            return res.status(409).json({
+                success: false,
+                message: "This email is linked to another Google account"
+            });
+        }
+
+        // Step 4: give the same kind of token as a normal login.
+        const token = createToken(user);
+        User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => {});
+
+        res.status(200).json({
+            success: true,
+            message: "Login successful",
+            token,
+            user: publicUser(user)
         });
     } catch (error) {
         next(error);
@@ -144,6 +294,8 @@ export const loginUser = async (req, res, next) => {
 
 
 
+// POST /api/auth/forgot-password - emails a 6-digit code (OTP).
+// Google users can also use this to set a password.
 export const forgotPassword = async (req, res, next) => {
     try {
         const { email } = req.body;
@@ -167,6 +319,7 @@ export const forgotPassword = async (req, res, next) => {
             });
         }
 
+        // Keep only a hash of the OTP; it expires in 5 minutes.
         const otp = crypto.randomInt(100000, 1000000).toString();
 
         const otpHash = await bcrypt.hash(otp, 10);
@@ -209,6 +362,7 @@ export const forgotPassword = async (req, res, next) => {
 };
 
 
+// POST /api/auth/verify-otp - checks the code and returns a short-lived reset token.
 export const verifyOTP = async (req, res, next) => {
     try {
         const { email, otp } = req.body;
@@ -242,6 +396,7 @@ export const verifyOTP = async (req, res, next) => {
             });
         }
 
+        // Stop people from guessing the code.
         if (passwordReset.attempts >= 5) {
             return res.status(429).json({
                 success: false,
@@ -264,6 +419,7 @@ export const verifyOTP = async (req, res, next) => {
             });
         }
 
+        // Correct code: issue a reset token valid for 10 minutes.
         const resetToken = crypto.randomBytes(32).toString("hex");
 
         passwordReset.resetTokenHash = crypto
@@ -292,6 +448,7 @@ export const verifyOTP = async (req, res, next) => {
 
 
 
+// POST /api/auth/reset-password - saves the new password.
 export const resetPassword = async (req, res, next) => {
     try {
         const { resetToken, newPassword, confirmPassword } = req.body;
@@ -317,6 +474,7 @@ export const resetPassword = async (req, res, next) => {
             });
         }
 
+        // Hash the received token and look for a matching, unexpired request.
         const resetTokenHash = crypto
             .createHash("sha256")
             .update(resetToken)

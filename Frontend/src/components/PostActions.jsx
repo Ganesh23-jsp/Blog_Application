@@ -18,7 +18,6 @@ export function SaveButton({ post }) {
   );
 }
 
-/* Like (click again to unlike), comments, copy link. `children` adds extra buttons. */
 export default function PostActions({ post, withSave = false, children }) {
   const { liked, likes, copied, like, copyLink } = usePostActions(post);
   const [commentsOpen, setCommentsOpen] = useState(false);

@@ -21,7 +21,6 @@ export default function AdminLogin() {
     setError("");
     try {
       const data = await api.login(email.trim(), password);
-      // Never keep a normal user's token from this screen.
       if (data.user?.role !== "admin") {
         setError("This account doesn't have admin access.");
         setBusy(false);

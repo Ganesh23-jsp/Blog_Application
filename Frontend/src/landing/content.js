@@ -1,4 +1,3 @@
-/* Everything written on the landing page lives here, so it is easy to edit. */
 
 export const SAMPLE_POSTS = [
   {
