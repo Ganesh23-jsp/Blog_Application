@@ -118,7 +118,7 @@ em {
   color: var(--purple);
 }
 
-
+/* ---------- glass surfaces ---------- */
 .glass {
   background: var(--glass-fill);
   border: 1px solid var(--glass-border);
